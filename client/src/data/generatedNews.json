@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T07:14:44+00:00",
+  "generated_at": "2026-12-02T20:21:50+00:00",
   "sources": [
     {
       "id": "bleepingcomputer",
       "name": "BleepingComputer",
       "ok": true,
-      "items": 14
+      "items": 15
     },
     {
       "id": "thehackernews",
@@ -24,16 +24,203 @@
       "id": "krebsonsecurity",
       "name": "Krebs on Security",
       "ok": true,
-      "items": 0
+      "items": 1
     },
     {
       "id": "sans-isc",
       "name": "SANS Internet Storm Center",
       "ok": true,
-      "items": 6
+      "items": 7
     }
   ],
   "items": [
+    {
+      "id": "d9cc2e451d4fe220",
+      "title": "SSH Bots Are Guessing Passwords for AI Agents' Accounts",
+      "summary": "People who&#;x26;#;39;ve set up an AI agent on a Linux server in 2026 may have created a local account for it using the account name from a setup guide. Bots that guess SSH…",
+      "url": "https://isc.sans.edu/diary/rss/33570",
+      "published": "2026-12-02T20:15:39+00:00",
+      "source_id": "sans-isc",
+      "source_name": "SANS Internet Storm Center",
+      "source_homepage": "https://isc.sans.edu/",
+      "kind": "Analysis"
+    },
+    {
+      "id": "12a892644f38173a",
+      "title": "AI pentest tool used to breach ISP’s Linux servers, steal customer data",
+      "summary": "Hackers using the penetration-testing framework CyberStrikeAI breached the Linux systems of an internet service provider (ISP) to query subscriber records and plant PHP shells…",
+      "url": "https://www.bleepingcomputer.com/news/security/ai-pentest-tool-used-to-breach-isps-linux-servers-steal-customer-data/",
+      "published": "2026-12-02T19:30:57+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "b88ad541f9ffcd42",
+      "title": "Foxconn confirms security breach after hackers demand $15 million",
+      "summary": "Electronics manufacturing giant Foxconn has confirmed a security breach after a threat actor known as WhiteArmor claimed it stole 55 GB of data from the company and demanded a $15…",
+      "url": "https://www.bleepingcomputer.com/news/security/foxconn-confirms-security-breach-after-hackers-demand-15-million/",
+      "published": "2026-12-02T19:28:48+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "91c9c36bbb6259a1",
+      "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue",
+      "summary": "Over the past couple of months, we've seen quite a few examples of AI-assisted research yielding results, which had previously eluded human researchers â€“ whether in the form of…",
+      "url": "https://isc.sans.edu/diary/rss/33562",
+      "published": "2026-12-02T19:03:55+00:00",
+      "source_id": "sans-isc",
+      "source_name": "SANS Internet Storm Center",
+      "source_homepage": "https://isc.sans.edu/",
+      "kind": "Analysis"
+    },
+    {
+      "id": "989685ec698f815e",
+      "title": "AI Agents Are Turning the Open Web Into a Checkpoint Web",
+      "summary": "AI agents and automated traffic are changing the open web, with platforms increasingly requiring proof of identity to protect their services. Token Security examines the emergence…",
+      "url": "https://www.bleepingcomputer.com/news/security/ai-agents-are-turning-the-open-web-into-a-checkpoint-web/",
+      "published": "2026-12-02T17:18:56+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "6d8f2e98c7cc9219",
+      "title": "pCloud confirms hackers accessed encrypted password vaults",
+      "summary": "pCloud Pass has notified users that encrypted copies of their vault data were exposed during the recently disclosed cyberattack. [...]",
+      "url": "https://www.bleepingcomputer.com/news/security/pcloud-confirms-hackers-accessed-encrypted-password-vaults/",
+      "published": "2026-12-02T16:06:23+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "bebe2aa3363a76d2",
+      "title": "Google Fixes Android Video Decoder and IMS Flaws That Could Allow RCE Without User Interaction",
+      "summary": "Three security flaws fixed in Android 17 QPR2 could let an attacker run code on a device without any action from its user, according to the CVE descriptions Google wrote for them…",
+      "url": "https://thehackernews.com/2026/12/google-fixes-android-video-decoder-and.html",
+      "published": "2026-12-02T15:30:43+00:00",
+      "source_id": "thehackernews",
+      "source_name": "The Hacker News",
+      "source_homepage": "https://thehackernews.com/",
+      "kind": "News"
+    },
+    {
+      "id": "25d21da761c680f1",
+      "title": "Lawmakers Probe Data Security at ID Verification Firms",
+      "summary": "Lawmakers in the House and Senate are investigating the data security and privacy practices of leading ID verification companies, following the recent data breach at IDScan.net…",
+      "url": "https://krebsonsecurity.com/2026/12/lawmakers-probe-data-security-at-id-verification-firms/",
+      "published": "2026-12-02T15:17:48+00:00",
+      "source_id": "krebsonsecurity",
+      "source_name": "Krebs on Security",
+      "source_homepage": "https://krebsonsecurity.com/",
+      "kind": "Investigation"
+    },
+    {
+      "id": "3a3dc70033babadc",
+      "title": "HPE Patches Two 10.0-Rated Flaws That Could Allow Full Appliance Takeover and Data Access",
+      "summary": "Hewlett Packard Enterprise (HPE) has shipped security updates for two maximum-severity security flaws in Networking Central On-Premises (COP) that, if successfully exploited…",
+      "url": "https://thehackernews.com/2026/12/hpe-patches-two-100-rated-flaws-that.html",
+      "published": "2026-12-02T14:57:04+00:00",
+      "source_id": "thehackernews",
+      "source_name": "The Hacker News",
+      "source_homepage": "https://thehackernews.com/",
+      "kind": "News"
+    },
+    {
+      "id": "518d22c18bf8a87a",
+      "title": "Artex Flaw Turns Websites into Platforms for Attacker Commands",
+      "summary": "A prompt-injection vulnerability in the AI penetration testing tool enables the execution of shell commands through malicious instructions on a website.",
+      "url": "https://www.darkreading.com/vulnerabilities-threats/artex-flaw-turns-websites-platforms-attacker-commands",
+      "published": "2026-12-02T14:46:10+00:00",
+      "source_id": "darkreading",
+      "source_name": "Dark Reading",
+      "source_homepage": "https://www.darkreading.com/",
+      "kind": "News"
+    },
+    {
+      "id": "c42fb52d9f239253",
+      "title": "New Django4Shell Vulnerability Enables Django RCE via GeoDjango Form Validation",
+      "summary": "The maintainers of Django have released versions 6.1.4, 6.0.11, and 5.2.20 to address seven security vulnerabilities, including a critical security flaw that could potentially…",
+      "url": "https://thehackernews.com/2026/12/new-django4shell-vulnerability-enables.html",
+      "published": "2026-12-02T13:30:23+00:00",
+      "source_id": "thehackernews",
+      "source_name": "The Hacker News",
+      "source_homepage": "https://thehackernews.com/",
+      "kind": "News"
+    },
+    {
+      "id": "29f24f424c750b56",
+      "title": "WhatsApp blocks logins on iPhones running older iOS versions",
+      "summary": "WhatsApp is logging out all users on outdated iPhones to protect them from malware attacks that could compromise their devices [...]",
+      "url": "https://www.bleepingcomputer.com/news/security/whatsapp-blocks-logins-on-iphones-running-older-ios-versions/",
+      "published": "2026-12-02T13:05:42+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "5858505de5f54933",
+      "title": "HPE warns of hardcoded credentials in Networking COP platform",
+      "summary": "Hewlett Packard Enterprise (HPE) released security updates to patch 21 vulnerabilities in its Networking Central On-Premises (COP) management platform, including two…",
+      "url": "https://www.bleepingcomputer.com/news/security/hpe-warns-admins-of-networking-cop-hardcoded-credentials/",
+      "published": "2026-12-02T11:31:04+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "dfbf785a8afaaf9b",
+      "title": "Foundational Doesn't Mean Easy: The Security Questions Business Leaders Should Ask About AI",
+      "summary": "Almost every time I talk with people about AI, it's being pushed from the top down. Leadership decides the company needs it, and people in HR, finance, legal, and business…",
+      "url": "https://thehackernews.com/2026/12/foundational-doesnt-mean-easy-security.html",
+      "published": "2026-12-02T11:30:00+00:00",
+      "source_id": "thehackernews",
+      "source_name": "The Hacker News",
+      "source_homepage": "https://thehackernews.com/",
+      "kind": "News"
+    },
+    {
+      "id": "5f3ebf7942686658",
+      "title": "FBI warns of scammers impersonating European venture capitalists",
+      "summary": "The FBI warned technology startups across the United States that criminals are targeting them by posing as European venture capitalists. [...]",
+      "url": "https://www.bleepingcomputer.com/news/security/fbi-warns-us-startups-of-scammers-impersonating-european-venture-capitalists/",
+      "published": "2026-12-02T10:16:28+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
+    {
+      "id": "970c9dcd1c82e8b5",
+      "title": "New TZRat Android Malware Silently Hijacks Phones and Streams Victims' Screens",
+      "summary": "Cybersecurity researchers have disclosed details of a new Android malware family called TZRat that's capable of taking control of infected devices and streaming the victim's…",
+      "url": "https://thehackernews.com/2026/12/new-tzrat-android-malware-silently.html",
+      "published": "2026-12-02T09:26:17+00:00",
+      "source_id": "thehackernews",
+      "source_name": "The Hacker News",
+      "source_homepage": "https://thehackernews.com/",
+      "kind": "News"
+    },
+    {
+      "id": "1aa81d253fa631ee",
+      "title": "Google upgrades Android security and scam protection features",
+      "summary": "Google has announced new Android security and privacy improvements to protect users against online scams, suspicious calls, and social engineering attacks. [...]",
+      "url": "https://www.bleepingcomputer.com/news/google/google-upgrades-android-security-and-scam-protection-features/",
+      "published": "2026-12-02T08:54:02+00:00",
+      "source_id": "bleepingcomputer",
+      "source_name": "BleepingComputer",
+      "source_homepage": "https://www.bleepingcomputer.com/",
+      "kind": "News"
+    },
     {
       "id": "7e745e933395fad9",
       "title": "API Security Weaknesses Trigger Massive Welfare Fraud in South Africa",
@@ -200,17 +387,6 @@
       "kind": "News"
     },
     {
-      "id": "c13f7fb6e676ba50",
-      "title": "Japan's largest power company JERA hacked, operations unaffected",
-      "summary": "JERA, Japan's largest power generation company, disclosed a data breach over the weekend after attackers breached its systems and stole data. [...]",
-      "url": "https://www.bleepingcomputer.com/news/security/japans-largest-power-company-jera-confirms-breach-operations-unaffected/",
-      "published": "2026-12-01T14:18:36+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
-      "kind": "News"
-    },
-    {
       "id": "3f9d8eed53b40a5e",
       "title": "A few words about Johannes and the Internet Storm Center",
       "summary": "As some of you may already know, Dr. Johannes Ullrich will be stepping down as the director of the Internet Storm Center at the end of this year. Due to this development, we will…",
@@ -220,17 +396,6 @@
       "source_name": "SANS Internet Storm Center",
       "source_homepage": "https://isc.sans.edu/",
       "kind": "Analysis"
-    },
-    {
-      "id": "cd70eb430ab5bcfc",
-      "title": "CISA orders federal agencies to patch HFS servers by Thursday",
-      "summary": "The US Cybersecurity and Infrastructure Security Agency (CISA) ordered government agencies on Monday to patch a critical Rejetto HFS (HTTP File Server) flaw that hackers are…",
-      "url": "https://www.bleepingcomputer.com/news/security/cisa-orders-feds-to-patch-critical-hfs-flaw-exploited-in-attacks-by-thursday/",
-      "published": "2026-12-01T13:08:08+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
-      "kind": "News"
     },
     {
       "id": "2c85ac86567321e1",
@@ -244,17 +409,6 @@
       "kind": "News"
     },
     {
-      "id": "3cb38d44b8a9ccf7",
-      "title": "Microsoft rolls out Entra ID MFA checks to block automated fraud",
-      "summary": "Microsoft is rolling out new Entra ID defenses to block automated fraud targeting accounts that use telephony-based multifactor authentication (MFA). [...]",
-      "url": "https://www.bleepingcomputer.com/news/microsoft/microsoft-entra-id-gets-mfa-anti-bot-checks-to-block-automated-fraud/",
-      "published": "2026-12-01T11:56:28+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
-      "kind": "News"
-    },
-    {
       "id": "fab03e130191d438",
       "title": "3 Winning Moves to Grow MSSP Profits and Keep SOC Costs Under Control",
       "summary": "Growth is a double-edged sword in the MSSP business. Every new customer brings recurring revenue but also more alerts, investigations, reporting obligations, and operational…",
@@ -263,17 +417,6 @@
       "source_id": "thehackernews",
       "source_name": "The Hacker News",
       "source_homepage": "https://thehackernews.com/",
-      "kind": "News"
-    },
-    {
-      "id": "5f371e9ed537b38b",
-      "title": "CISA warns of hackers using AI tools to target federal agencies",
-      "summary": "The US Cybersecurity and Infrastructure Security Agency (CISA) warned on Monday that attackers are using AI tools to target federal agencies' networks. [...]",
-      "url": "https://www.bleepingcomputer.com/news/security/cisa-warns-of-hackers-using-ai-tools-to-target-federal-agencies/",
-      "published": "2026-12-01T10:47:28+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
       "kind": "News"
     },
     {
@@ -299,17 +442,6 @@
       "kind": "News"
     },
     {
-      "id": "91c9c36bbb6259a1",
-      "title": "When a \"significant\" cryptographic weakness is not a critical cyber security issue",
-      "summary": "Over the past couple of months, we've seen quite a few examples of AI-assisted research yielding results, which had previously eluded human researchers â€“ whether in the form of…",
-      "url": "https://isc.sans.edu/diary/rss/33562",
-      "published": "2026-12-01T08:46:04+00:00",
-      "source_id": "sans-isc",
-      "source_name": "SANS Internet Storm Center",
-      "source_homepage": "https://isc.sans.edu/",
-      "kind": "Analysis"
-    },
-    {
       "id": "ee3c5f18b27cb969",
       "title": "USB2Shell Linux Kernel Flaw Lets Malicious USB Devices Gain Root Access Without Login",
       "summary": "A crafted USB device can make an unpatched Linux machine run an attacker's command as root, without anyone logging in, mounting a drive, or clicking anything, researchers at…",
@@ -329,61 +461,6 @@
       "source_id": "thehackernews",
       "source_name": "The Hacker News",
       "source_homepage": "https://thehackernews.com/",
-      "kind": "News"
-    },
-    {
-      "id": "dfd3fde05ee93030",
-      "title": "Hackers Target Critical WP Rocket Flaw Allowing Unauthenticated Remote Code Execution",
-      "summary": "Threat actors are actively exploiting a newly patched critical security flaw in the WP Rocket caching plugin for WordPress. The vulnerability, tracked as CVE-2026-125812, is rated…",
-      "url": "https://thehackernews.com/2026/12/hackers-target-critical-wp-rocket-flaw.html",
-      "published": "2026-12-01T06:20:22+00:00",
-      "source_id": "thehackernews",
-      "source_name": "The Hacker News",
-      "source_homepage": "https://thehackernews.com/",
-      "kind": "News"
-    },
-    {
-      "id": "8e9c841fbee94099",
-      "title": "Google to Let Users Stop AI Training on Their Data Without Losing Search History",
-      "summary": "Google on Monday said it's introducing a new granular setting that gives users more control of their data, allowing them to opt out of their data being used to train artificial…",
-      "url": "https://thehackernews.com/2026/12/google-to-let-users-stop-ai-training-on.html",
-      "published": "2026-12-01T05:27:31+00:00",
-      "source_id": "thehackernews",
-      "source_name": "The Hacker News",
-      "source_homepage": "https://thehackernews.com/",
-      "kind": "News"
-    },
-    {
-      "id": "91af59d30bf45663",
-      "title": "Hackers Exploit Rejetto HFS to Target Check Point Servers as CISA Flags Two Flaws",
-      "summary": "The U.S. Cybersecurity and Infrastructure Security Agency (CISA) on Monday added two security flaws impacting Rejetto HTTP File Server (HFS) and TYPO3 to its Known Exploited…",
-      "url": "https://thehackernews.com/2026/12/hackers-exploit-rejetto-hfs-to-target.html",
-      "published": "2026-12-01T05:10:24+00:00",
-      "source_id": "thehackernews",
-      "source_name": "The Hacker News",
-      "source_homepage": "https://thehackernews.com/",
-      "kind": "News"
-    },
-    {
-      "id": "984f91dd2b1ecfbc",
-      "title": "Claude AI Finds Quantum Attack on ML-KEM and ML-DSA Math, but It Is Far From Practical",
-      "summary": "A quantum algorithm found by Anthropic's unreleased Claude models can, in theory, solve some of the math problems behind ML-KEM and ML-DSA faster than any previously known method…",
-      "url": "https://thehackernews.com/2026/12/anthropics-ai-discovers-new-attack-on.html",
-      "published": "2026-12-01T02:29:47+00:00",
-      "source_id": "thehackernews",
-      "source_name": "The Hacker News",
-      "source_homepage": "https://thehackernews.com/",
-      "kind": "News"
-    },
-    {
-      "id": "5542317fd8eb3cb6",
-      "title": "New Google Authenticator update locks iOS 27 users out of accounts",
-      "summary": "A new Google Authenticator update released today is causing the app to crash immediately upon launch on iPhones running iOS 27, preventing users from accessing their two-factor…",
-      "url": "https://www.bleepingcomputer.com/news/security/google-authenticator-app-crashes-on-ios-blocks-access-to-2fa-codes/",
-      "published": "2026-11-30T23:16:29+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
       "kind": "News"
     },
     {
@@ -409,17 +486,6 @@
       "kind": "News"
     },
     {
-      "id": "457c7debe2c675ec",
-      "title": "Turnitin confirms student data exposed in education platform breach",
-      "summary": "Education technology company Turnitin has issued an update on last week's cyberattack, confirming that threat actors gained unauthorized access to certain systems between October…",
-      "url": "https://www.bleepingcomputer.com/news/security/turnitin-confirms-student-data-exposed-in-education-platform-breach/",
-      "published": "2026-11-30T21:26:26+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
-      "kind": "News"
-    },
-    {
       "id": "4d151264c75ffa10",
       "title": "The CISO's Evolving Role: From Risk to Resilience",
       "summary": "In this video, Renee Guttmann, longtime former CISO, reflects on more than three decades in cybersecurity, sharing lessons on building security programs at major global companies…",
@@ -428,17 +494,6 @@
       "source_id": "darkreading",
       "source_name": "Dark Reading",
       "source_homepage": "https://www.darkreading.com/",
-      "kind": "News"
-    },
-    {
-      "id": "421d9a6b7cef4e95",
-      "title": "German drugstore dm discloses Bazaarvoice customer data breach",
-      "summary": "German drugstore retailer dm informed customers that their personal information were exposed in a data breach at Bazaarvoice, a third-party service it uses to collect and manage…",
-      "url": "https://www.bleepingcomputer.com/news/security/german-drugstore-dm-discloses-bazaarvoice-customer-data-breach/",
-      "published": "2026-11-30T20:18:59+00:00",
-      "source_id": "bleepingcomputer",
-      "source_name": "BleepingComputer",
-      "source_homepage": "https://www.bleepingcomputer.com/",
       "kind": "News"
     },
     {
@@ -461,17 +516,6 @@
       "source_id": "darkreading",
       "source_name": "Dark Reading",
       "source_homepage": "https://www.darkreading.com/",
-      "kind": "News"
-    },
-    {
-      "id": "db241d8ebaa1cb69",
-      "title": "New Weight2Shell Attack Hides AI Backdoors That Activate on Specific Hardware",
-      "summary": "Cybersecurity researchers have disclosed details of a technique called Weight2Shell that causes two machines running the same artificial intelligence (AI) model and loading…",
-      "url": "https://thehackernews.com/2026/11/new-weight2shell-attack-hides-ai.html",
-      "published": "2026-11-30T17:53:41+00:00",
-      "source_id": "thehackernews",
-      "source_name": "The Hacker News",
-      "source_homepage": "https://thehackernews.com/",
       "kind": "News"
     },
     {
@@ -568,17 +612,6 @@
       "summary": "Bot detection has become a losing game. Security teams need to limit privileged access for humans and their machine counterparts equally.",
       "url": "https://www.darkreading.com/cyber-risk/bot-world-just-living",
       "published": "2026-11-25T15:20:27+00:00",
-      "source_id": "darkreading",
-      "source_name": "Dark Reading",
-      "source_homepage": "https://www.darkreading.com/",
-      "kind": "News"
-    },
-    {
-      "id": "4b0d03ef4527e76b",
-      "title": "Cyber Insurers See New Divide: AI Defense 'Haves' & 'Have Nots'",
-      "summary": "Dark Reading Confidential Episode 23: Cyber insurers share their view of the AI-driven threat landscape and how mounting challenges are putting pressure on both sides of the…",
-      "url": "https://www.darkreading.com/cybersecurity-operations/cyber-insurers-see-new-ai-divide",
-      "published": "2026-11-25T15:00:00+00:00",
       "source_id": "darkreading",
       "source_name": "Dark Reading",
       "source_homepage": "https://www.darkreading.com/",

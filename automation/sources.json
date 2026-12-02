@@ -1,0 +1,51 @@
+{
+  "settings": {
+    "window_days": 365,
+    "timeout_seconds": 20,
+    "max_feed_bytes": 3000000,
+    "check_links": true,
+    "user_agent": "HIPE-Cyber-EventDiscovery/1.0 (+https://hipe-cyber.vercel.app)",
+    "output": "../client/src/data/generatedEvents.json"
+  },
+  "sources": [
+    {
+      "id": "owasp-foundation",
+      "name": "OWASP Foundation",
+      "type": "owasp_yaml",
+      "enabled": true,
+      "url": "https://raw.githubusercontent.com/OWASP/owasp.github.io/main/_data/events.yml",
+      "homepage": "https://owasp.org/events/",
+      "feed_hosts": ["raw.githubusercontent.com"],
+      "link_hosts": "*",
+      "default_category": "Application Security",
+      "notes": "Official data file behind owasp.org/events, maintained by OWASP staff in OWASP's own GitHub repo. Entries without a url are skipped."
+    },
+    {
+      "id": "nist",
+      "name": "NIST",
+      "type": "rss",
+      "enabled": true,
+      "url": "https://www.nist.gov/news-events/events/rss.xml",
+      "homepage": "https://www.nist.gov/news-events/events",
+      "feed_hosts": ["www.nist.gov"],
+      "link_hosts": ["nist.gov", "www.nist.gov"],
+      "date_field": "pubDate",
+      "default_category": "Cybersecurity Workforce",
+      "include_keywords": ["cyber", "nice ", "nice:", "nccoe", "privacy", "cryptograph", "security", "csf", "zero trust", "post-quantum"],
+      "exclude_keywords": ["metrology", "owm ", "weights and measures", "fire research", "food safety"],
+      "notes": "Official NIST events RSS. NIST sets pubDate to the event start time. US Government work, public domain. Keyword filter keeps cybersecurity and NICE workforce events only."
+    },
+    {
+      "id": "ctftime",
+      "name": "CTFtime",
+      "type": "ctftime",
+      "enabled": false,
+      "url": "https://ctftime.org/api/v1/events/",
+      "homepage": "https://ctftime.org/event/list/upcoming",
+      "feed_hosts": ["ctftime.org"],
+      "link_hosts": "*",
+      "default_category": "CTF Competition",
+      "notes": "Disabled. CTFtime's API page limits use to data analysis and mobile applications. Enable only after CTFtime gives written permission to list events on HIPE Cyber."
+    }
+  ]
+}

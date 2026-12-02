@@ -1,310 +1,200 @@
-import { motion } from "motion/react"
+import { useMemo } from "react";
+import { Link } from "react-router-dom";
+import { SignedIn, SignedOut } from "@clerk/clerk-react";
+import { ArrowRight, BookOpen, Briefcase, CalendarDays, Handshake, MessagesSquare, ShieldCheck, Users } from "lucide-react";
 import NavBar from "../components/NavBar";
-import Footer from "../components/Footer";  
-import HeroCard from "../components/HeroCard";
-import AnimatedBackGround from "../components/AnimatedBackGround";
-import { SignedIn, SignedOut, SignInButton, SignOutButton, UserButton } from "@clerk/clerk-react";
-import SlideInText from "../components/SlideInText"; 
-import {ShieldUser,ShieldCheck,Handshake,Compass,Globe,GlobeLock} from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
-import { useClerk } from '@clerk/clerk-react';
-import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import Footer from "../components/Footer";
+import { badgeParts, formatWhen, loadEvents } from "../lib/events";
+import { daysLeft, formatDeadline, loadOpportunities } from "../lib/opportunities";
 
+const FEATURES = [
+    { to: "/events", icon: CalendarDays, title: "Events", text: "Conferences, webinars and workshops from trusted organizers, checked every day." },
+    { to: "/opportunities", icon: Briefcase, title: "Opportunities", text: "Internships, scholarships and competitions, with deadlines up front." },
+    { to: "/learn", icon: BookOpen, title: "Learning Hub", text: "Free resources on networking, operating systems, cloud and security." },
+    { to: "/forum", icon: MessagesSquare, title: "Forum", text: "Ask questions and talk careers with other CUNY students." },
+];
 
-function LandingPage(){  
-    const { signOut } = useClerk();
-    const navigate = useNavigate();  
+const VALUES = [
+    { icon: ShieldCheck, title: "Integrity", text: "Only verified listings and official links. No guesswork." },
+    { icon: Handshake, title: "Collaboration", text: "Students helping students learn, build and get hired." },
+    { icon: Users, title: "Inclusivity", text: "Every major and every experience level is welcome." },
+];
 
-    const handleSignOut = async () => {
-        try {
-            await signOut();
-            navigate('/'); 
-        } catch (error) {
-            console.error('Error signing out:', error);
-        }
-    }; 
-
-    const location = useLocation();
-  
-    useEffect(() => {
-        if (location.hash === '#features') {
-        document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-        }
-    }, [location]);
-
-
-    return ( 
-        <> 
-    
-        <NavBar className="">  
-        <a href="#about" className="hover:text-[#00A6FB]"> About Us</a> 
-        <a href="#mission" className="hover:text-[#00A6FB]" > Mission</a>    
-        <a href="#values" className="hover:text-[#00A6FB]"> Values</a>  
-        <a href="#features" className="hover:text-[#00A6FB]"> Features</a>
-        <SignedIn>  
-            <Link 
-                to="/profile" 
-                className="hover:text-[#00A6FB]"
-            >   
-                Your Profile
-            </Link>
-            <button 
-                onClick={handleSignOut} 
-                className="hover:text-[#00A6FB] cursor-pointer bg-transparent border-none text-inherit"
-                > 
-                Sign Out
-            </button>
-            
-        </SignedIn>
-        </NavBar> 
-    
-    <AnimatedBackGround> 
-        <section id="hero" className=" text-[#F9F4F4] min-h-screen w-full flex flex-col justify-center gap-6">  
-            <div className=" text-center "> 
-                <h1 className="font-Heading font-bold text-7xl">Welcome to HIPE-CYBER!</h1>  
-            </div> 
-            <div className="text-center"> 
-                <h2 className="font-SubHeading font-semibold text-5xl animate-pulse">Cybersecurity made simple for every CUNY student.</h2> 
-            </div> 
-            <div className="flex justify-center gap-8">  
-                 <SignedOut>
-                    <Link
-                        to="/sign-in"
-                        className="font-SubHeading font-bold text-2xl rounded-full bg-[#00A6FB]  
-                        h-1xl w-48 p-2 cursor-pointer hover:scale-125 transition flex items-center justify-center"
-                    >
-                         Sign In
-                    </Link>
-
-                    <Link
-                        to="/sign-up"
-                        className="font-SubHeading font-bold text-2xl rounded-full bg-[#00A6FB]  
-                        h-1xl w-48 p-2 cursor-pointer hover:scale-125 transition flex items-center justify-center"
-                    >
-                        Sign Up
-                    </Link>
-
-                </SignedOut>
-            </div> 
-        </section> 
-    </AnimatedBackGround>
-    
-        <section id="about" className="bg-[#09090B] text-[#F9F4F4] text-center min-h-screen w-full flex flex-col items-center justify-center" > 
-        <SlideInText> 
-            <h1 className="font-SubHeading font-bold text-[#00A6FB] text-6xl mb-4">About Us</h1> 
-            <div id="about-container" className="flex ">  
-                <div> 
-                    <ShieldUser size={256} color={"#00A6FB"}/>
-                </div>
-                <div className="h-xl w-3xl text-wrap place-self-center"> 
-                    <p className="font-Text font-medium text-[#F9F4F4] text-center text-2xl "> 
-                        Our platform is built for CUNY students of all majors and experience levels, making it easy to learn about cybersecurity in a way that fits your interests.  
-                        By creating a profile with your background, goals, and skills, you’ll get content that’s relevant to you.  
-                        Stay updated with organized news on topics like malware, vulnerabilities, compliance, and more. Additional features like learning resources, career tools,  
-                        and a student forum are on the horizon to support you even further on your journey.
-                    </p> 
-                </div>  
+function SectionHeader({ eyebrow, title, to, cta }) {
+    return (
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+                <p className="font-SubHeading text-sm uppercase tracking-widest text-[#00A6FB]">{eyebrow}</p>
+                <h2 className="mt-2 font-SubHeading text-3xl text-[#F9F4F4] sm:text-4xl">{title}</h2>
             </div>
-        </SlideInText>
-        </section> 
-    
-        <section id="mission" className=" bg-[#09090B] text-[#F9F4F4] text-center min-h-screen w-full flex flex-col items-center justify-center"> 
-          <SlideInText>  
-            <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl mb-4">Our Mission</h1>    
-            <div id="mission-container" className="flex"> 
-                <div class>  
-                    <GlobeLock size={192} color={"#00A6FB"}/>
-                </div>
-            
-                <div className="font-Text font-medium text-2xl h-xl w-3xl text-wrap place-self-center"> 
-                    <p>  
-                        Our mission is to help CUNY students learn about cybersecurity in a way that is simple and convenient.  
-                        We aim to create a space where all students can grow, no matter their major, background, or skill level.  
-                        Everything we do is focused on making cybersecurity easier to explore and understand. 
-                    </p> 
-                </div>  
-             </div>
-
-            
-           </SlideInText>  
-        </section> 
-    
-        <section id="values" className="bg-[#09090B] text-[#F9F4F4] text-center min-h-screen w-full flex flex-col items-center justify-center"> 
-          <SlideInText> 
-            <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl mb-4"> Our Values</h1> 
-            <div className="font-Text font-medium text-2xl h-xl w-3xl text-wrap place-self-center"> 
-                <div className="flex gap-4 items-center"> 
-                    <ShieldCheck size={192} color={"#00A6FB"} />
-                    <p>Integrity: We stay honest in everything we do, from how we learn security to how we treat each other. </p>
-                </div>
-                <div className="flex gap-4 items-center">  
-                  <Handshake size={192} color={"#00A6FB"}/>  
-                  <p>Collaboration: We support each other's growth by working together, sharing resources, and tackling challenges as one community.</p>  
-                </div>
-                  
-                <div className="flex gap-4 items-center"> 
-                    <Globe size={192} color={"#00A6FB"}/>
-                    <p>Inclusivity: We welcome all CUNY students, regardless of background, major, or experience level—everyone has a place here. </p>   
-                </div>
-                 
-            </div> 
-          </SlideInText>
-        </section> 
-   
-        <section id="features" className="bg-[#09090B] text-[#F9F4F4] min-h-screen w-full pl-2 pr-2"> 
-           <SlideInText> 
-            <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl text-center mb-4">Our Features</h1> 
-            <div id="feature-container" className="flex flex-col justify-center  pt-2"> 
-                <div id="top-row" className="flex gap-6 mb-4">  
-                    <HeroCard> 
-                        <div className="h-12 pt-3"> 
-                            <h2 className="font-SubHeading font-bold text-2xl">Current Events</h2> 
-                        </div> 
-                        <div className="h-48"> 
-                            <p className="font-Text font-medium text-xl text-center mb-1">
-                                Stay updated on cybersecurity news, key threats, and tools relevant to CUNY students and future professionals.  
-                            </p>
-                        </div>
-                        <div className="h-12 flex flex-col item-center"> 
-                            <Link
-                                to="/current-events"
-                                className="font-Text font-medium text-center rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition"
-                            >
-                                Learn more
-                            </Link>
-                        </div>  
-                    </HeroCard> 
-                    <HeroCard> 
-                        <div className="h-12 pt-3"> 
-                        <h2 className="font-SubHeading font-bold text-2xl">Forum</h2>  
-                        </div> 
-                        <div className="h-48"> 
-                            <p className="font-Text font-medium text-xl text-center mb-1">
-                                Join our forum to connect with other students.
-                                Ask questions, share ideas, and learn together about cybersecurity topics and careers.
-                            </p>  
-                        </div>
-                        
-                        <div className="h-12 flex flex-col item-center"> 
-                            <Link
-                                to="/forum"
-                                className="font-Text font-medium text-center rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition"
-                            >
-                                Learn more
-                            </Link>    
-                        </div>
-                    </HeroCard> 
-                
-                    <HeroCard> 
-                        <div className="h-12 pt-3"> 
-                        <h2 className="font-SubHeading font-bold text-2xl">Learn</h2>    
-                        </div> 
-                        <div className="h-48"> 
-                            <p className="font-Text font-medium text-xl text-center mb-1">
-                                Get personalized learning resources based on what the community needs.
-                                Explore topics, improve skills, and grow your cybersecurity knowledge.   
-                            </p>
-                        </div>
-                            
-                        <div className="h-12 flex flex-col item-center"> 
-                            <Link
-                                to="/learn"
-                                className="font-Text font-medium text-center rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition"
-                            >
-                                Learn more
-                            </Link>
-                        </div>
-                        
-                    </HeroCard> 
-                </div>
-               <div id="bottom-row" className="flex gap-6 mb-8">
-                    <HeroCard> 
-                        <div className="h-12 pt-3"> 
-                        <h2 className="font-SubHeading font-bold text-2xl">Get Involved</h2>    
-                        </div> 
-                        <div className="h-48"> 
-                            <p className="font-Text font-medium text-xl text-center mb-1">
-                                Find cybersecurity clubs and groups to join.  
-                                Connect with other CUNY students interested in security, attend events, and build your network.   
-                            </p>
-                        </div>
-                            
-                        <div className="h-12 flex flex-col item-center"> 
-                            <Link
-                                to="/under-construction"
-                                className="font-Text font-medium text-center rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition"
-                            >
-                                Learn more
-                            </Link>
-                        </div>
-                        
-                    </HeroCard> 
-
-                    <HeroCard> 
-                        <div className="h-12 pt-3"> 
-                        <h2 className="font-SubHeading font-bold text-2xl">Roadmaps</h2>    
-                        </div> 
-                        <div className="h-48"> 
-                            <p className="font-Text font-medium text-xl text-center mb-1">
-                                See where you're headed in cybersecurity.  
-                                Get clear steps for your role, track where you are, and know what's next.   
-                            </p>
-                        </div>
-                            
-                        <div className="h-12 flex flex-col item-center"> 
-                            <Link
-                                to="/under-construction"
-                                className="font-Text font-medium text-center rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition"
-                            >
-                                Learn more
-                            </Link>
-                        </div>
-                        
-                    </HeroCard>
-                    <HeroCard> 
-                        <div className="h-12 pt-3"> 
-                        <h2 className="font-SubHeading font-bold text-2xl">Events</h2>    
-                        </div> 
-                        <div className="h-48"> 
-                            <p className="font-Text font-medium text-xl text-center mb-1">
-                                Learn together, grow together.  
-                                Create your own events or join sessions hosted by the community to build skills and connections.  
-                            </p>
-                        </div>
-                            
-                        <div className="h-12 flex flex-col item-center"> 
-                            <Link
-                                to="/events"
-                                className="font-Text font-medium text-center rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition"
-                            >
-                                Learn more
-                            </Link>
-                        </div>
-                        
-                    </HeroCard>
-
-                </div>
-            </div> 
-            
-          </SlideInText>
-        </section>
-    
-        <Footer className="flex w-full"> 
-        <a href="/" className="hover:text-[#00A6FB]"> Home</a>
-        <a href="#about" className="hover:text-[#00A6FB]"> About Us</a> 
-        <a href="#mission" className="hover:text-[#00A6FB]" > Mission</a>    
-        <a href="#values" className="hover:text-[#00A6FB]"> Values</a>  
-        <a href="#features" className="hover:text-[#00A6FB]"> Features</a>
-        </Footer> 
-    
-        
-        </>
-
-
-    )
-
+            {to && (
+                <Link to={to} className="inline-flex items-center gap-1 font-Text text-[#7DD3FC] hover:text-[#F9F4F4]">
+                    {cta} <ArrowRight size={16} />
+                </Link>
+            )}
+        </div>
+    );
 }
 
-export default LandingPage
+function LandingPage() {
+    const events = useMemo(() => loadEvents(), []);
+    const opps = useMemo(() => loadOpportunities(), []);
+    const nextEvents = events.slice(0, 3);
+    const deadlines = opps.filter((o) => o.deadline).slice(0, 3);
+
+    return (
+        <>
+            <NavBar />
+            <main className="bg-[#09090B] text-[#F9F4F4]">
+                <section className="relative overflow-hidden">
+                    <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-0 opacity-40"
+                        style={{
+                            backgroundImage: "linear-gradient(rgba(0,166,251,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(0,166,251,0.08) 1px, transparent 1px)",
+                            backgroundSize: "48px 48px",
+                            maskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+                            WebkitMaskImage: "radial-gradient(ellipse at center, black 30%, transparent 75%)",
+                        }}
+                    />
+                    <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#00A6FB]/20 blur-3xl" />
+
+                    <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-24 pt-36 text-center sm:px-6 sm:pt-44">
+                        <span className="rounded-full border border-[#00A6FB]/40 px-4 py-1 font-Text text-sm text-[#7DD3FC]">Free for every CUNY student</span>
+                        <h1 className="mt-6 font-Heading text-4xl leading-tight sm:text-6xl">
+                            Your future in cybersecurity <span className="text-[#00A6FB]">starts here.</span>
+                        </h1>
+                        <p className="mt-6 max-w-2xl font-Text text-lg text-[#D1D5DB] sm:text-xl">
+                            Find real events, internships and scholarships, learn the fundamentals, and connect with students on the same path. No experience needed.
+                        </p>
+                        <div className="mt-10 flex w-full flex-col justify-center gap-3 sm:w-auto sm:flex-row">
+                            <Link to="/opportunities" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00A6FB] px-7 py-3 font-SubHeading text-lg text-[#09090B] transition hover:bg-[#38BDF8]">
+                                Find opportunities <ArrowRight size={18} />
+                            </Link>
+                            <Link to="/events" className="inline-flex items-center justify-center rounded-full border border-white/20 px-7 py-3 font-SubHeading text-lg transition hover:border-[#00A6FB] hover:text-[#00A6FB]">
+                                Browse events
+                            </Link>
+                        </div>
+
+                        <dl className="mt-14 grid w-full max-w-xl grid-cols-2 gap-4">
+                            <div className="rounded-2xl border border-white/10 bg-[#0B1220]/80 py-4">
+                                <dt className="font-Text text-sm uppercase tracking-wider text-[#9CA3AF]">Upcoming events</dt>
+                                <dd className="font-Heading text-3xl text-[#00A6FB]">{events.length}</dd>
+                            </div>
+                            <div className="rounded-2xl border border-white/10 bg-[#0B1220]/80 py-4">
+                                <dt className="font-Text text-sm uppercase tracking-wider text-[#9CA3AF]">Opportunities</dt>
+                                <dd className="font-Heading text-3xl text-[#00A6FB]">{opps.length}</dd>
+                            </div>
+                        </dl>
+                    </div>
+                </section>
+
+                <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+                    <SectionHeader eyebrow="What you'll find" title="Everything in one place" />
+                    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                        {FEATURES.map(({ to, icon: Icon, title, text }) => (
+                            <Link key={to} to={to} className="group flex flex-col rounded-2xl border border-white/10 bg-[#0B1220] p-6 transition hover:-translate-y-1 hover:border-[#00A6FB]/60">
+                                <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00A6FB]/15 text-[#00A6FB]"><Icon size={22} /></span>
+                                <h3 className="mt-5 font-SubHeading text-xl">{title}</h3>
+                                <p className="mt-2 font-Text text-[#9CA3AF]">{text}</p>
+                                <span className="mt-auto inline-flex items-center gap-1 pt-5 font-Text text-[#7DD3FC] group-hover:text-[#F9F4F4]">
+                                    Open <ArrowRight size={16} />
+                                </span>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+
+                {nextEvents.length > 0 && (
+                    <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+                        <SectionHeader eyebrow="Coming up" title="Next events" to="/events" cta="All events" />
+                        <ul className="mt-8 divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]">
+                            {nextEvents.map((e) => {
+                                const { month, day } = badgeParts(e);
+                                return (
+                                    <li key={e.id}>
+                                        <a href={e.url} target="_blank" rel="noopener noreferrer" className="flex items-center gap-5 p-5 transition hover:bg-white/5">
+                                            <span className="flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-xl border border-[#00A6FB]/40 bg-[#00A6FB]/10">
+                                                <span className="font-SubHeading text-xs uppercase text-[#00A6FB]">{month}</span>
+                                                <span className="font-Heading text-xl leading-none">{day}</span>
+                                            </span>
+                                            <span className="min-w-0 flex-1">
+                                                <span className="block truncate font-SubHeading text-lg">{e.title}</span>
+                                                <span className="block truncate font-Text text-sm text-[#9CA3AF]">{e.organizer} · {formatWhen(e)}</span>
+                                            </span>
+                                            <ArrowRight size={18} className="shrink-0 text-[#7DD3FC]" />
+                                        </a>
+                                    </li>
+                                );
+                            })}
+                        </ul>
+                    </section>
+                )}
+
+                {deadlines.length > 0 && (
+                    <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+                        <SectionHeader eyebrow="Don't miss" title="Upcoming deadlines" to="/opportunities" cta="All opportunities" />
+                        <div className="mt-8 grid gap-5 md:grid-cols-3">
+                            {deadlines.map((o) => {
+                                const left = daysLeft(o);
+                                return (
+                                    <a key={o.id} href={o.url} target="_blank" rel="noopener noreferrer" className="flex flex-col rounded-2xl border border-white/10 bg-[#0B1220] p-6 transition hover:border-[#00A6FB]/60">
+                                        <span className="font-Text text-sm text-[#7DD3FC]">{o.type}</span>
+                                        <span className="mt-2 font-SubHeading text-lg leading-snug">{o.title}</span>
+                                        <span className="mt-1 font-Text text-sm text-[#9CA3AF]">{o.organization}</span>
+                                        <span className={`mt-4 font-Text text-sm ${left <= 14 ? "text-amber-300" : "text-emerald-300"}`}>
+                                            Due {formatDeadline(o)} · {left <= 0 ? "today" : `${left} ${left === 1 ? "day" : "days"} left`}
+                                        </span>
+                                    </a>
+                                );
+                            })}
+                        </div>
+                    </section>
+                )}
+
+                <section id="about" className="border-y border-white/10 bg-[#0B1220]">
+                    <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+                        <div>
+                            <p className="font-SubHeading text-sm uppercase tracking-widest text-[#00A6FB]">Our mission</p>
+                            <h2 className="mt-2 font-SubHeading text-3xl sm:text-4xl">Cybersecurity made simple for every CUNY student</h2>
+                            <p className="mt-5 font-Text text-lg leading-relaxed text-[#D1D5DB]">
+                                HIPE Cyber helps students of any major explore cybersecurity, find trustworthy opportunities and grow alongside a supportive community.
+                            </p>
+                        </div>
+                        <ul className="grid gap-4">
+                            {VALUES.map(({ icon: Icon, title, text }) => (
+                                <li key={title} className="flex gap-4 rounded-2xl border border-white/10 bg-[#09090B] p-5">
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00A6FB]/15 text-[#00A6FB]"><Icon size={20} /></span>
+                                    <span>
+                                        <span className="block font-SubHeading text-lg">{title}</span>
+                                        <span className="block font-Text text-[#9CA3AF]">{text}</span>
+                                    </span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </section>
+
+                <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
+                    <SignedOut>
+                        <h2 className="font-SubHeading text-3xl sm:text-4xl">Join the community</h2>
+                        <p className="mx-auto mt-4 max-w-xl font-Text text-lg text-[#D1D5DB]">Create a free account to post in the forum and personalize your profile.</p>
+                        <Link to="/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#00A6FB] px-7 py-3 font-SubHeading text-lg text-[#09090B] transition hover:bg-[#38BDF8]">
+                            Create free account <ArrowRight size={18} />
+                        </Link>
+                    </SignedOut>
+                    <SignedIn>
+                        <h2 className="font-SubHeading text-3xl sm:text-4xl">Pick up where you left off</h2>
+                        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+                            <Link to="/forum" className="rounded-full bg-[#00A6FB] px-7 py-3 font-SubHeading text-lg text-[#09090B] hover:bg-[#38BDF8]">Go to the forum</Link>
+                            <Link to="/profile" className="rounded-full border border-white/20 px-7 py-3 font-SubHeading text-lg hover:border-[#00A6FB] hover:text-[#00A6FB]">Your profile</Link>
+                        </div>
+                    </SignedIn>
+                </section>
+            </main>
+            <Footer />
+        </>
+    );
+}
+
+export default LandingPage;

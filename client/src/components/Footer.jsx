@@ -1,23 +1,36 @@
-import { Copyright } from 'lucide-react';
+import { Link } from "react-router-dom";
 
-function Footer({children}){ 
-    return ( 
-        <> 
-        <footer className="bg-[#09090B] text-[#F9F4F4] w-full"> 
-            <div className="flex font-SubHeading text-2xl text-center justify-center items-center gap-4 mb-4"> 
-                {children}
-            </div> 
-            <div className="flex justify-center items-center gap-4 pb-4">  
-                <Copyright />
-                <h2 className="text-2xl text-center">HIPE-CYBER</h2> 
+const COLUMNS = [
+    { title: "Explore", links: [["Events", "/events"], ["Opportunities", "/opportunities"], ["Learning Hub", "/learn"], ["Forum", "/forum"]] },
+    { title: "Stay informed", links: [["Security news", "/current-events"], ["Terms of service", "/tos"]] },
+];
+
+function Footer() {
+    return (
+        <footer className="border-t border-white/10 bg-[#09090B] text-[#9CA3AF]">
+            <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[2fr_1fr_1fr]">
+                <div>
+                    <p className="font-SubHeading text-xl text-[#F9F4F4]">HIPE CYBER</p>
+                    <p className="mt-3 max-w-sm font-Text">
+                        A free cybersecurity hub for CUNY students. Find events, opportunities and learning resources in one place.
+                    </p>
+                </div>
+                {COLUMNS.map((col) => (
+                    <div key={col.title}>
+                        <p className="font-SubHeading text-sm uppercase tracking-widest text-[#F9F4F4]">{col.title}</p>
+                        <ul className="mt-4 space-y-2 font-Text">
+                            {col.links.map(([label, to]) => (
+                                <li key={to}><Link to={to} className="hover:text-[#00A6FB]">{label}</Link></li>
+                            ))}
+                        </ul>
+                    </div>
+                ))}
             </div>
-
+            <div className="border-t border-white/10 py-5 text-center font-Text text-sm">
+                © {new Date().getFullYear()} HIPE Cyber
+            </div>
         </footer>
-        </>
-
-    )
-    
+    );
 }
 
-
-export default Footer
+export default Footer;

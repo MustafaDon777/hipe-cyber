@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "generated_at": "2026-11-29T08:43:40+00:00",
+  "sources": [
+    {
+      "id": "owasp-foundation",
+      "name": "OWASP Foundation",
+      "ok": true,
+      "events": 1
+    },
+    {
+      "id": "nist",
+      "name": "NIST",
+      "ok": false,
+      "events": 0
+    }
+  ],
+  "events": [
+    {
+      "id": "75d0a24bbebbb103",
+      "title": "OWASP BASC 2027",
+      "organizer": "OWASP Foundation",
+      "description": "The premier application security conference, bringing together security professionals, developers, and researchers to advance the field of application security",
+      "start": "2027-04-03",
+      "end": null,
+      "all_day": true,
+      "date_text": "April 3, 2027",
+      "location": null,
+      "format": "Unknown",
+      "category": "Application Security",
+      "url": "https://basconf.org/",
+      "source_id": "owasp-foundation",
+      "source_name": "OWASP Foundation",
+      "source_homepage": "https://owasp.org/events/"
+    }
+  ]
+}

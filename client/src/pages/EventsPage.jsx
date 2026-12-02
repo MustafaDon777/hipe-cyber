@@ -1,301 +1,195 @@
+import { useMemo, useState } from "react";
+import { CalendarDays, Clock, ExternalLink, Globe, MapPin, Search, ShieldCheck, X } from "lucide-react";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
-import { Link } from 'react-router-dom';
-import { supabase } from "../lib/supabase"; 
-import { useUser } from "@clerk/clerk-react";
-import { useState, useEffect } from "react";
-import SlideInText from "../components/SlideInText";
-import { useClerk } from '@clerk/clerk-react';
-import { useNavigate } from 'react-router-dom';
-import EventPopUp from "../components/EventPopUp";
-import { useCurrentUserData } from '../hooks/useCurrentUserData';
+import { badgeParts, eventsGeneratedAt, formatWhen, loadEvents, parseStart } from "../lib/events";
 
-function EventsPage(){
-    const [events, setEvents] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [cybersecFilter,setCybersecFilter] = useState(); 
-    const [appliedFilter,setAppliedFilter] = useState(); 
-    const { signOut, isSignedIn } = useClerk();
-    const navigate = useNavigate();  
-    const [ShowPopUp, setShowPopUp] = useState(false);
-    const [currEventId,setCurrEventID]=useState(null);
-    const { currentUserData } = useCurrentUserData();
-    const { user } = useUser()
+const FORMATS = ["All", "Online", "In person", "Hybrid"];
 
-    useEffect(() => {
-        console.log('useEffect is running');
-        const fetchEvents = async () => {
-            console.log('fetchEvents function started');
-            const { data, error } = await supabase
-                .from('events')
-                .select('*');
-            
-            if (error) {
-                console.error('Error fetching events:', error);
-            } else {
-                setEvents(data);
-            }
-            setLoading(false);
-        };
-
-        fetchEvents();
-    }, []);
-
-    const filteredEvents = events.filter( 
-        event=> { 
-            if(!appliedFilter || appliedFilter==""){ 
-                return true;
-            }
-            return event.cybersec_interest?.toLowerCase()==appliedFilter.toLowerCase();
-        } 
-    ) 
-
-    const handleAppliedFilter = () => { 
-        setAppliedFilter(cybersecFilter);
-    };
-       
-    
-
-    const handleSignOut = async () => {
-            try {
-                await signOut();
-                navigate('/'); 
-            } catch (error) {
-                console.error('Error signing out:', error);
-            }
-        };
-
-
-    function handleRegister(event){ 
-            if(isSignedIn&&event.reg_link && event.reg_link!=null && event.reg_link!=""){ 
-                window.open(event.reg_link,'_blank');
-                console.log(event.reg_link);
-
-                setCurrEventID(event.event_id);
-
-                setTimeout ( ()=> { 
-                    setShowPopUp(true);
-                }, 1500);
-            }
-
-            if (currentUserData?.is_banned) {
-                alert('You are banned and cannot register for events.');
-                return;
-            }
-
-            else if(!isSignedIn){ 
-                navigate('/sign-in');
-            }
-
-            else { 
-                alert("Registration Link Unavailable");
-                console.log(event.reg_link);
-            }
-            
-        }
-
-        const handleCancelEvent = async (eventId) => {
-    if (!window.confirm('Are you sure you want to cancel and delete this event? This action cannot be undone.')) {
-        return;
-    }
-
-    try {
-        const { error } = await supabase
-            .from('events')
-            .delete()
-            .eq('event_id', eventId)
-            .eq('clerk_user_id', user.id);
-
-        if (error) throw error;
-
-    
-        setEvents(prevEvents => 
-            prevEvents.filter(event => event.event_id !== eventId)
-        );
-
-        alert('Event cancelled and removed successfully');
-        } catch (error) {
-            console.error('Error cancelling event:', error);
-            alert('Failed to cancel event. Please try again.');
-        }
-    };
-
-
-
-    function createEventRows(event){ 
-        const isHost = user && event.clerk_user_id === user.id;
-        return (       
-                <tr key={event.event_id}>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_name}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.host_name}</div></td> 
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_desc}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{new Date(event.event_date_time).toLocaleString()}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_type}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{new Date(event.reg_deadline).toLocaleString()}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div><button  
-                                                                                    onClick={()=>handleRegister(event)}
-                                                                                    disabled={currentUserData?.is_banned} 
-                                                                                    className="font-Text font-small text-center text-[#F9F4F4] rounded-full bg-[#00A6FB] h-6 w-32  cursor-pointer hover:scale-125 transition"> 
-                                                                                        {isSignedIn 
-                                                                                            ? (currentUserData?.is_banned ? 'You are Banned' : 'Register')
-                                                                                            : 'Sign In to Register'
-                                                                                        }
-                                                                        </button></div></td>
-                                                                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"> 
-                                                                        {isHost && (
-                                                                                    <button  
-                                                                                        onClick={()=>handleCancelEvent(event.event_id)} 
-                                                                                        className="font-Text font-small text-center text-[#F9F4F4] rounded-full bg-red-500 h-6 w-24 cursor-pointer hover:scale-125 transition"> 
-                                                                                        Cancel
-                                                                                    </button>
-                                                                                 )} 
-                                                                    </td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.reg_platform}</div></td>        
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_location}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.rec_tech_exp}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.rec_tech_knowledge}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.rec_cybersec_familarity}</div></td> 
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.cybersec_interest}</div></td>
-                    
-                </tr>
-
-        );
-    };
-
-   
-
-
-    return ( 
-            <>
-            <NavBar> 
-                <a href="/" className="hover:text-[#00A6FB]"> Home</a>
-    
-                    <Link to="/#features" className="hover:text-[#00A6FB]">Features</Link>
-                    <Link to="/profile" className="hover:text-[#00A6FB]">{isSignedIn?"Profile":""}</Link> 
-
-                    <button 
-                        onClick={handleSignOut} 
-                        className="hover:text-[#00A6FB] cursor-pointer bg-transparent border-none text-inherit"
-                    > 
-                        {isSignedIn? "Sign out" : ""}
-                    </button>
-            </NavBar> 
-
-            <EventPopUp 
-                show={ShowPopUp} 
-                onClose={()=>setShowPopUp(false)}
-                eventId={currEventId}
-            />
-
-        <SlideInText> 
-            <div className="w-full flex justify-center"> 
-                <div id="event-container" className="flex flex-col justify-center align-center gap-12 pt-8 mt-16 mb-8  "> 
-                    <div id="event-button-container" className="self-center h-[10rem] w-[50rem] pt-8 bg-[#F9F4F4] rounded-xl border-4 border-[#00A6FB]"> 
-                        <div className="gap-4 mb-4"> 
-                            <h1 className="font-Heading text-2xl text-center">Welcome to Events</h1>
-                            <h2 className="font-SubHeading text-xl text-center">Host your own events or join community sessions to learn and connect.</h2>
-                        </div>
-                        <div id="button-container" className="flex justify-center gap-6"> 
-                            <div className="h-1xl w-36"> 
-                                  <Link 
-                                    to={isSignedIn ? "/eventform" :"/sign-in"}
-                                    className="flex items-center justify-center font-Text font-medium text-center text-[#F9F4F4] rounded-full bg-[#00A6FB] h-6 w-36 hover:scale-125 transition"
-                                    >
-                                    {isSignedIn? "Host":"Sign in to Host"}
-                                </Link>  
-                                
-                            </div> 
-                            <div className="flex gap-2"> 
-                                <select
-                                    value={cybersecFilter}
-                                    onChange={(e) => setCybersecFilter(e.target.value)}
-                                    className="font-Text text-center rounded-full border-2 border-[#00A6FB] h-6 w-48 px-3 focus:outline-none focus:border-[#0582ca] cursor-pointer"
-                                >
-                                    <option value="">No Selection</option>
-                                    <option value="Network-Security">Network Security</option>
-                                    <option value="cloud-security">Cloud Security</option>
-                                    <option value="Application-Security">Application Security</option>
-                                    <option value="Information-Security">Information Security</option>
-                                    <option value="GRC">Governance, Risk, and Compliance (GRC)</option>
-                                    <option value="SOC">Security Operations (SOC)</option>
-                                    <option value="Incident-Response">Incident Response</option>
-                                    <option value="Threat-Hunting">Threat Hunting</option>
-                                    <option value="Penetration-Testing">Penetration Testing</option>
-                                    <option value="Red-Team Ops">Red Team Ops</option>
-                                    <option value="Blue-Team Ops">Blue Team Ops</option>
-                                    <option value="Digital-Forensics">Digital Forensics</option>
-                                    <option value="IAM">Identity and Access Management (IAM)</option>
-                                    <option value="Cryptography">Cryptography</option>
-                                    <option value="Malware-Analysis">Malware Analysis</option>
-                                    <option value="Endpoint-Security">Endpoint Security</option>
-                                    <option value="Vulnerability-Management">Vulnerability Management</option>
-                                    <option value="DevSecOps">DevSecOps</option>
-                                    <option value="IoT-Security">IoT Security</option>
-                                    <option value="Cybersecurity-Policy-Strategy">Cybersecurity Policy and Strategy</option>
-                                </select>
-                                 <button  
-                                    onClick={handleAppliedFilter}
-                                    className="flex items-center justify-center font-Text font-medium text-center text-[#F9F4F4] rounded-full bg-[#00A6FB] h-6 w-36 cursor-pointer hover:scale-125 transition"> 
-                                    Filter 
-                                    </button>
-                            </div>
-                        </div>
-                    </div> 
-
-                    <div className="flex justify-center"> 
-                        <h2 className="font-SubHeading text-center text-4xl text-[#F9F4F4]">Available Events</h2>
-                    </div>
-        
-                    <div id="event-display-container" className="h-[40rem] pr-4 pb-4 w-[62rem] overflow-auto bg-[#F9F4F4] rounded-xl border-4 border-[#00A6FB]"> 
-                        <div id="event-display" className=""> 
-                            <table className="">
-                                <thead>
-                                    <tr className=" text-left border-t-2 border-b-2"> 
-                                        <th className="pl-8 pr-8 font-semibold">Name </th>
-                                        <th className="pl-8 pr-8 font-semibold">Host </th>
-                                        <th className="pl-8 pr-8 font-semibold">About</th>
-                                        <th className="pl-8 pr-8 font-semibold">Date & Time</th>
-                                        <th className="pl-8 pr-8 font-semibold">Type</th>
-                                        <th className="pl-8 pr-8 font-semibold">Registration Deadline</th>
-                                        <th className="pl-8 pr-8 font-semibold"></th>
-                                        <th className="pl-8 pr-8 font-semibold"></th>
-                                        <th className="pl-8 pr-8 font-semibold">Registration Platform</th>
-                                        <th className="pl-8 pr-8 font-semibold">Location</th>
-                                        <th className="pl-8 pr-8 font-semibold">Recommended Technical Exp </th> 
-                                        <th className="pl-8 pr-8 font-semibold">Recommended Technical Knowledge </th>
-                                        <th className="pl-8 pr-8 font-semibold">Recommended Cybersec Familarity </th>
-                                        <th className="pl-8 pr-8 font-semibold">Cybersecurity Area </th>
-                                    </tr> 
-                                </thead>  
-                                
-
-                                <tbody>
-                                    {filteredEvents.map((event) => (
-                                         createEventRows(event)
-                                    ))}
-                            </tbody>
-
-                            </table>
-                            
-
-                        </div>
-                        
-                    </div>
-                </div>
-            
-            </div>
-        </SlideInText> 
-            
-        <Footer></Footer>
-            
-            
-            </>
-
-    )
-
+function DateBadge({ event }) {
+    const { month, day } = badgeParts(event);
+    return (
+        <div className="flex flex-col items-center justify-center rounded-xl bg-[#00A6FB]/10 border border-[#00A6FB]/40 w-16 h-16 shrink-0">
+            <span className="font-SubHeading text-xs uppercase tracking-widest text-[#00A6FB]">
+                {month}
+            </span>
+            <span className="font-Heading text-2xl text-[#F9F4F4] leading-none">
+                {day}
+            </span>
+        </div>
+    );
 }
 
+function EventCard({ event }) {
+    return (
+        <article className="group flex flex-col gap-4 rounded-2xl border border-white/10 bg-gradient-to-b from-[#111827] to-[#0B1220] p-6 transition hover:-translate-y-1 hover:border-[#00A6FB]/60 hover:shadow-[0_10px_40px_-10px_rgba(0,166,251,0.45)]">
+            <div className="flex gap-4">
+                <DateBadge event={event} />
+                <div className="min-w-0">
+                    <h3 className="font-SubHeading text-xl text-[#F9F4F4] leading-snug">{event.title}</h3>
+                    <p className="font-Text text-[#9CA3AF] mt-1">{event.organizer}</p>
+                </div>
+            </div>
 
+            <div className="flex flex-wrap gap-2">
+                {event.format !== "Unknown" && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-[#00A6FB]/15 px-3 py-1 font-Text text-sm text-[#7DD3FC]">
+                        <Globe size={14} /> {event.format}
+                    </span>
+                )}
+                <span className="rounded-full bg-white/5 px-3 py-1 font-Text text-sm text-[#D1D5DB]">{event.category}</span>
+            </div>
 
+            {event.description && <p className="font-Text text-[#D1D5DB] text-base leading-relaxed line-clamp-4">{event.description}</p>}
+
+            <div className="mt-auto flex flex-col gap-2 font-Text text-sm text-[#9CA3AF]">
+                <span className="inline-flex items-center gap-2"><Clock size={16} className="text-[#00A6FB]" />{formatWhen(event)}</span>
+                {event.location && <span className="inline-flex items-center gap-2"><MapPin size={16} className="text-[#00A6FB]" />{event.location}</span>}
+                <span className="inline-flex items-center gap-2"><ShieldCheck size={16} className="text-[#00A6FB]" />Listed via {event.source_name}</span>
+            </div>
+
+            <a
+                href={event.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00A6FB] px-5 py-2.5 font-SubHeading text-[#09090B] transition hover:bg-[#38BDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
+            >
+                View on organizer site <ExternalLink size={16} />
+            </a>
+        </article>
+    );
+}
+
+function Stat({ label, value }) {
+    return (
+        <div className="rounded-2xl border border-white/10 bg-[#0B1220] px-2 py-4 text-center sm:px-6">
+            <div className="font-Heading text-2xl sm:text-3xl text-[#00A6FB]">{value}</div>
+            <div className="font-Text text-xs sm:text-sm uppercase tracking-wider text-[#9CA3AF]">{label}</div>
+        </div>
+    );
+}
+
+function EventsPage() {
+    const [query, setQuery] = useState("");
+    const [category, setCategory] = useState("All");
+    const [format, setFormat] = useState("All");
+
+    const events = useMemo(loadEvents, []);
+    const categories = useMemo(() => ["All", ...Array.from(new Set(events.map((e) => e.category))).sort()], [events]);
+
+    const filtered = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        return events.filter((e) => {
+            if (category !== "All" && e.category !== category) return false;
+            if (format !== "All" && e.format !== format) return false;
+            if (!q) return true;
+            return [e.title, e.organizer, e.description, e.location, e.category].filter(Boolean).join(" ").toLowerCase().includes(q);
+        });
+    }, [events, query, category, format]);
+
+    const in30 = events.filter((e) => parseStart(e.start) - new Date() < 30 * 86400000).length;
+    const online = events.filter((e) => e.format === "Online").length;
+    const updated = eventsGeneratedAt ? new Date(eventsGeneratedAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null;
+    const hasFilters = query || category !== "All" || format !== "All";
+
+    return (
+        <>
+            <NavBar />
+
+            <main className="min-h-screen bg-[#09090B] text-[#F9F4F4] pt-28 pb-20">
+                <section className="mx-auto max-w-6xl px-4 sm:px-6">
+                    <div className="text-center">
+                        <span className="inline-flex items-center gap-2 rounded-full border border-[#00A6FB]/40 px-4 py-1 font-Text text-sm text-[#7DD3FC]">
+                            <CalendarDays size={16} /> Updated automatically from official organizers
+                        </span>
+                        <h1 className="mt-6 font-Heading text-4xl sm:text-5xl">Cybersecurity Events</h1>
+                        <p className="mx-auto mt-4 max-w-2xl font-Text text-lg text-[#D1D5DB]">
+                            Conferences, webinars, workshops and competitions from trusted cybersecurity organizations. Pick an event and register directly on the organizer's website.
+                        </p>
+                    </div>
+
+                    <div className="mt-10 grid grid-cols-3 gap-3 sm:gap-4">
+                        <Stat label="Upcoming events" value={events.length} />
+                        <Stat label="Next 30 days" value={in30} />
+                        <Stat label="Online" value={online} />
+                    </div>
+
+                    <div className="mt-10 flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#0B1220] p-4 sm:p-5 lg:flex-row lg:items-center">
+                        <label className="relative flex-1">
+                            <span className="sr-only">Search events</span>
+                            <Search size={18} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#6B7280]" />
+                            <input
+                                type="search"
+                                value={query}
+                                onChange={(e) => setQuery(e.target.value)}
+                                placeholder="Search by title, organizer or topic"
+                                className="w-full rounded-full border border-white/10 bg-[#09090B] py-2.5 pl-11 pr-4 font-Text text-[#F9F4F4] placeholder-[#6B7280] focus:border-[#00A6FB] focus:outline-none"
+                            />
+                        </label>
+                        <label className="flex items-center gap-2">
+                            <span className="sr-only">Category</span>
+                            <select
+                                value={category}
+                                onChange={(e) => setCategory(e.target.value)}
+                                className="rounded-full border border-white/10 bg-[#09090B] px-4 py-2.5 font-Text text-[#F9F4F4] focus:border-[#00A6FB] focus:outline-none"
+                            >
+                                {categories.map((c) => <option key={c} value={c}>{c === "All" ? "All categories" : c}</option>)}
+                            </select>
+                        </label>
+                        <div className="flex flex-wrap gap-2" role="group" aria-label="Event format">
+                            {FORMATS.map((f) => (
+                                <button
+                                    key={f}
+                                    onClick={() => setFormat(f)}
+                                    aria-pressed={format === f}
+                                    className={`rounded-full px-4 py-2 font-Text text-sm transition ${format === f ? "bg-[#00A6FB] text-[#09090B]" : "bg-white/5 text-[#D1D5DB] hover:bg-white/10"}`}
+                                >
+                                    {f}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+
+                    <div className="mt-6 flex items-center justify-between font-Text text-sm text-[#9CA3AF]">
+                        <span>{filtered.length} {filtered.length === 1 ? "event" : "events"} shown</span>
+                        {hasFilters && (
+                            <button
+                                onClick={() => { setQuery(""); setCategory("All"); setFormat("All"); }}
+                                className="inline-flex items-center gap-1 text-[#7DD3FC] hover:text-[#F9F4F4]"
+                            >
+                                <X size={14} /> Clear filters
+                            </button>
+                        )}
+                    </div>
+
+                    {filtered.length > 0 ? (
+                        <div className="mt-4 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                            {filtered.map((e) => <EventCard key={e.id} event={e} />)}
+                        </div>
+                    ) : (
+                        <div className="mt-4 rounded-2xl border border-dashed border-white/15 px-6 py-16 text-center">
+                            <CalendarDays size={40} className="mx-auto text-[#00A6FB]" />
+                            <h2 className="mt-4 font-SubHeading text-2xl">
+                                {events.length === 0 ? "No upcoming events right now" : "No events match your filters"}
+                            </h2>
+                            <p className="mt-2 font-Text text-[#9CA3AF]">
+                                {events.length === 0 ? "New events are checked every day. Come back soon." : "Try a different search or clear the filters."}
+                            </p>
+                        </div>
+                    )}
+
+                    <div className="mt-12 rounded-2xl border border-white/10 bg-[#0B1220] p-5 font-Text text-sm text-[#9CA3AF]">
+                        <p>
+                            HIPE Cyber does not host these events or collect registrations. Details come from each organizer and can change, so confirm the date, cost and eligibility on the organizer's page before you register.
+                        </p>
+                        {updated && <p className="mt-2">Event list last changed {updated}.</p>}
+                    </div>
+                </section>
+            </main>
+
+            <Footer />
+        </>
+    );
+}
 
 export default EventsPage;

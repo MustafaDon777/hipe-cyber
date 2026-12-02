@@ -12,7 +12,7 @@ function Footer() {
                 <div>
                     <p className="font-SubHeading text-xl text-[#F9F4F4]">HIPE CYBER</p>
                     <p className="mt-3 max-w-sm font-Text">
-                        A free cybersecurity hub for CUNY students. Find events, opportunities and learning resources in one place.
+                        A cybersecurity community for CUNY students. Events, opportunities, learning resources and news in one place.
                     </p>
                 </div>
                 {COLUMNS.map((col) => (

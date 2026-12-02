@@ -62,7 +62,7 @@ function LandingPage() {
                     <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-24 h-72 w-72 -translate-x-1/2 rounded-full bg-[#00A6FB]/20 blur-3xl" />
 
                     <div className="relative mx-auto flex max-w-4xl flex-col items-center px-4 pb-24 pt-36 text-center sm:px-6 sm:pt-44">
-                        <span className="rounded-full border border-[#00A6FB]/40 px-4 py-1 font-Text text-sm text-[#7DD3FC]">Free for every CUNY student</span>
+                        <span className="rounded-full border border-[#00A6FB]/40 px-4 py-1 font-Text text-sm text-[#7DD3FC]">Built by HIPE for the CUNY community</span>
                         <h1 className="mt-6 font-Heading text-4xl leading-tight sm:text-6xl">
                             Your future in cybersecurity <span className="text-[#00A6FB]">starts here.</span>
                         </h1>
@@ -158,9 +158,9 @@ function LandingPage() {
                     <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
                         <div>
                             <p className="font-SubHeading text-sm uppercase tracking-widest text-[#00A6FB]">Our mission</p>
-                            <h2 className="mt-2 font-SubHeading text-3xl sm:text-4xl">Cybersecurity made simple for every CUNY student</h2>
+                            <h2 className="mt-2 font-SubHeading text-3xl sm:text-4xl">Helping CUNY students break into cybersecurity</h2>
                             <p className="mt-5 font-Text text-lg leading-relaxed text-[#D1D5DB]">
-                                HIPE Cyber helps students of any major explore cybersecurity, find trustworthy opportunities and grow alongside a supportive community.
+                                HIPE Cyber brings together students from across CUNY's campuses, of any major and any experience level, to explore cybersecurity, find trustworthy opportunities and grow together.
                             </p>
                         </div>
                         <ul className="grid gap-4">
@@ -180,9 +180,9 @@ function LandingPage() {
                 <section className="mx-auto max-w-4xl px-4 py-20 text-center sm:px-6">
                     <SignedOut>
                         <h2 className="font-SubHeading text-3xl sm:text-4xl">Join the community</h2>
-                        <p className="mx-auto mt-4 max-w-xl font-Text text-lg text-[#D1D5DB]">Create a free account to post in the forum and personalize your profile.</p>
+                        <p className="mx-auto mt-4 max-w-xl font-Text text-lg text-[#D1D5DB]">Create an account to post in the forum and connect with other CUNY students.</p>
                         <Link to="/sign-up" className="mt-8 inline-flex items-center gap-2 rounded-full bg-[#00A6FB] px-7 py-3 font-SubHeading text-lg text-[#09090B] transition hover:bg-[#38BDF8]">
-                            Create free account <ArrowRight size={18} />
+                            Create an account <ArrowRight size={18} />
                         </Link>
                     </SignedOut>
                     <SignedIn>

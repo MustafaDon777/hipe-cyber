@@ -1,0 +1,78 @@
+{
+  "settings": {
+    "max_age_days": 10,
+    "max_per_source": 15,
+    "max_total": 60,
+    "summary_chars": 180,
+    "timeout_seconds": 20,
+    "max_feed_bytes": 5000000,
+    "user_agent": "HIPE-Cyber-NewsDiscovery/1.0 (+https://hipe-cyber.vercel.app)",
+    "output": "../client/src/data/generatedNews.json",
+    "blocked_title_words": ["porn", "nsfw", "sponsored", "webinar:", "deal:"]
+  },
+  "sources": [
+    {
+      "id": "bleepingcomputer",
+      "name": "BleepingComputer",
+      "enabled": true,
+      "url": "https://www.bleepingcomputer.com/feed/",
+      "homepage": "https://www.bleepingcomputer.com/",
+      "feed_hosts": ["www.bleepingcomputer.com"],
+      "link_hosts": ["bleepingcomputer.com"],
+      "kind": "News"
+    },
+    {
+      "id": "thehackernews",
+      "name": "The Hacker News",
+      "enabled": true,
+      "url": "https://feeds.feedburner.com/TheHackersNews",
+      "homepage": "https://thehackernews.com/",
+      "feed_hosts": ["feeds.feedburner.com"],
+      "link_hosts": ["thehackernews.com"],
+      "kind": "News"
+    },
+    {
+      "id": "darkreading",
+      "name": "Dark Reading",
+      "enabled": true,
+      "url": "https://www.darkreading.com/rss.xml",
+      "homepage": "https://www.darkreading.com/",
+      "feed_hosts": ["www.darkreading.com"],
+      "link_hosts": ["darkreading.com"],
+      "kind": "News"
+    },
+    {
+      "id": "krebsonsecurity",
+      "name": "Krebs on Security",
+      "enabled": true,
+      "url": "https://krebsonsecurity.com/feed/",
+      "homepage": "https://krebsonsecurity.com/",
+      "feed_hosts": ["krebsonsecurity.com"],
+      "link_hosts": ["krebsonsecurity.com"],
+      "kind": "Investigation"
+    },
+    {
+      "id": "sans-isc",
+      "name": "SANS Internet Storm Center",
+      "enabled": true,
+      "url": "https://isc.sans.edu/rssfeed_full.xml",
+      "homepage": "https://isc.sans.edu/",
+      "feed_hosts": ["isc.sans.edu"],
+      "link_hosts": ["isc.sans.edu"],
+      "kind": "Analysis",
+      "exclude_title_words": ["stormcast"],
+      "strip_title_suffix": "\\s*,?\\s*\\((Mon|Tue|Wed|Thu|Fri|Sat|Sun)[^)]*\\)\\s*$"
+    },
+    {
+      "id": "cisa-advisories",
+      "name": "CISA",
+      "enabled": false,
+      "url": "https://www.cisa.gov/cybersecurity-advisories/all.xml",
+      "homepage": "https://www.cisa.gov/news-events/cybersecurity-advisories",
+      "feed_hosts": ["www.cisa.gov"],
+      "link_hosts": ["cisa.gov"],
+      "kind": "Advisory",
+      "notes": "Official US advisories, public domain. Could not be reached from the build sandbox. Test with --dry-run --only cisa-advisories, then enable."
+    }
+  ]
+}

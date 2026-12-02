@@ -7,7 +7,9 @@ import { useCurrentUserData } from "../hooks/useCurrentUserData";
 const LINKS = [
     { to: "/events", label: "Events" },
     { to: "/opportunities", label: "Opportunities" },
+    { to: "/roadmaps", label: "Roadmaps" },
     { to: "/learn", label: "Learn" },
+    { to: "/news", label: "News" },
     { to: "/forum", label: "Forum" },
 ];
 
@@ -41,11 +43,11 @@ function NavBar() {
                     <span className="font-SubHeading text-lg tracking-wide text-[#F9F4F4]">HIPE CYBER</span>
                 </Link>
 
-                <div className="hidden items-center gap-8 md:flex">
+                <div className="hidden items-center gap-6 lg:flex">
                     {LINKS.map((l) => <NavLink key={l.to} to={l.to} className={linkClass}>{l.label}</NavLink>)}
                 </div>
 
-                <div className="hidden items-center gap-4 md:flex">
+                <div className="hidden items-center gap-4 lg:flex">
                     {isAdmin && (
                         <NavLink to="/admin" className={linkClass}>
                             <span className="inline-flex items-center gap-1"><Shield size={16} />Admin</span>
@@ -63,7 +65,7 @@ function NavBar() {
 
                 <button
                     onClick={() => setOpen((o) => !o)}
-                    className="rounded-lg p-2 text-[#F9F4F4] md:hidden"
+                    className="rounded-lg p-2 text-[#F9F4F4] lg:hidden"
                     aria-expanded={open}
                     aria-controls="mobile-menu"
                     aria-label={open ? "Close menu" : "Open menu"}
@@ -73,7 +75,7 @@ function NavBar() {
             </nav>
 
             {open && (
-                <div id="mobile-menu" className="border-t border-white/10 bg-[#09090B] px-4 pb-6 pt-2 md:hidden">
+                <div id="mobile-menu" className="border-t border-white/10 bg-[#09090B] px-4 pb-6 pt-2 lg:hidden">
                     <div className="flex flex-col gap-1">
                         {LINKS.map((l) => (
                             <NavLink key={l.to} to={l.to} className={({ isActive }) => `rounded-lg px-3 py-3 font-Text text-lg ${isActive ? "bg-white/5 text-[#00A6FB]" : "text-[#D1D5DB]"}`}>

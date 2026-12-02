@@ -1,8 +1,8 @@
 import { Link } from "react-router-dom";
 
 const COLUMNS = [
-    { title: "Explore", links: [["Events", "/events"], ["Opportunities", "/opportunities"], ["Learning Hub", "/learn"], ["Forum", "/forum"]] },
-    { title: "Stay informed", links: [["Security news", "/current-events"], ["Terms of service", "/tos"]] },
+    { title: "Explore", links: [["Events", "/events"], ["Opportunities", "/opportunities"], ["Roadmaps", "/roadmaps"], ["Learning Hub", "/learn"], ["Forum", "/forum"]] },
+    { title: "Stay informed", links: [["Current news", "/news"], ["Terms of service", "/tos"]] },
 ];
 
 function Footer() {

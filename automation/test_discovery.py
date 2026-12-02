@@ -1,4 +1,6 @@
+import json
 import unittest
+from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
@@ -192,6 +194,54 @@ class CollectorTests(unittest.TestCase):
         with mock.patch.object(collectors, "fetch", return_value=b"{not: [valid"):
             with self.assertRaises(collectors.SourceError):
                 collectors.collect_owasp_yaml(None, SOURCE, SETTINGS)
+
+
+NEWS_SETTINGS = {"max_age_days": 10, "summary_chars": 120, "blocked_title_words": ["porn", "webinar:"]}
+NEWS_SOURCE = {"id": "n", "name": "News Site", "link_hosts": ["news.example"], "feed_hosts": ["news.example"], "url": "https://news.example/feed", "exclude_title_words": ["stormcast"], "strip_title_suffix": json.load(open(Path(__file__).with_name("news_sources.json")))["sources"][4]["strip_title_suffix"]}
+
+
+def news_raw(**kw):
+    from email.utils import format_datetime
+    base = {"title": "Ransomware gang hits hospital network", "url": "https://news.example/a", "published": format_datetime(NOW - timedelta(hours=3)), "summary": "<p>Short summary here.</p>"}
+    base.update(kw)
+    return base
+
+
+class NewsTests(unittest.TestCase):
+    def setUp(self):
+        import discover_news
+        self.dn = discover_news
+
+    def test_accepts_recent(self):
+        item = self.dn.normalize_item(news_raw(), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+        self.assertEqual(item["summary"], "Short summary here.")
+
+    def test_rejects_old(self):
+        from email.utils import format_datetime
+        with self.assertRaises(Rejected):
+            self.dn.normalize_item(news_raw(published=format_datetime(NOW - timedelta(days=30))), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+
+    def test_rejects_wrong_host(self):
+        with self.assertRaises(Rejected):
+            self.dn.normalize_item(news_raw(url="https://evil.example/a"), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+
+    def test_blocked_words_whole_word_only(self):
+        with self.assertRaises(Rejected):
+            self.dn.normalize_item(news_raw(title="Old domain now serves porn ads"), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+        with self.assertRaises(Rejected):
+            self.dn.normalize_item(news_raw(title="ISC Stormcast For Tuesday"), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+        ok = self.dn.normalize_item(news_raw(title="Webinars about pornography filters fail"), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+        self.assertTrue(ok)
+
+    def test_strips_sans_suffix(self):
+        item = self.dn.normalize_item(news_raw(title="Backdoored PHP Obfuscator, (Sun, Nov 29th)"), NEWS_SOURCE, NEWS_SETTINGS, NOW)
+        self.assertEqual(item["title"], "Backdoored PHP Obfuscator")
+
+    def test_parses_atom(self):
+        body = f"""<?xml version="1.0"?><feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom headline about phishing</title><link rel="alternate" href="https://news.example/x"/><published>{(NOW - timedelta(hours=1)).isoformat()}</published></entry></feed>""".encode()
+        items = self.dn.parse_feed(body)
+        self.assertEqual(items[0]["url"], "https://news.example/x")
+        self.assertTrue(self.dn.normalize_item(items[0], NEWS_SOURCE, NEWS_SETTINGS, NOW))
 
 
 if __name__ == "__main__":

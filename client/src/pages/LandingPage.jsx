@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { Link } from "react-router-dom";
 import { SignedIn, SignedOut } from "@clerk/clerk-react";
-import { ArrowRight, BookOpen, Briefcase, CalendarDays, Handshake, MessagesSquare, ShieldCheck, Users } from "lucide-react";
+import { ArrowRight, BookOpen, Briefcase, CalendarDays, GraduationCap, Handshake, MessagesSquare, Newspaper, ShieldCheck, Users } from "lucide-react";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import { badgeParts, formatWhen, loadEvents } from "../lib/events";
@@ -10,7 +10,9 @@ import { daysLeft, formatDeadline, loadOpportunities } from "../lib/opportunitie
 const FEATURES = [
     { to: "/events", icon: CalendarDays, title: "Events", text: "Conferences, webinars and workshops from trusted organizers, checked every day." },
     { to: "/opportunities", icon: Briefcase, title: "Opportunities", text: "Internships, scholarships and competitions, with deadlines up front." },
-    { to: "/learn", icon: BookOpen, title: "Learning Hub", text: "Free resources on networking, operating systems, cloud and security." },
+    { to: "/roadmaps", icon: BookOpen, title: "Roadmaps", text: "Step-by-step learning tracks with a progress tracker, from IT basics to cloud security." },
+    { to: "/learn", icon: GraduationCap, title: "Learning Hub", text: "Free courses on IT, networking, operating systems, security and cloud." },
+    { to: "/news", icon: Newspaper, title: "Current News", text: "Today's cybersecurity headlines from trusted sources, refreshed automatically." },
     { to: "/forum", icon: MessagesSquare, title: "Forum", text: "Ask questions and talk careers with other CUNY students." },
 ];
 
@@ -91,7 +93,7 @@ function LandingPage() {
 
                 <section className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
                     <SectionHeader eyebrow="What you'll find" title="Everything in one place" />
-                    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                    <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         {FEATURES.map(({ to, icon: Icon, title, text }) => (
                             <Link key={to} to={to} className="group flex flex-col rounded-2xl border border-white/10 bg-[#0B1220] p-6 transition hover:-translate-y-1 hover:border-[#00A6FB]/60">
                                 <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#00A6FB]/15 text-[#00A6FB]"><Icon size={22} /></span>

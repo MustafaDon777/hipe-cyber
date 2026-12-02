@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "source": "USAJOBS",
+  "retrieved_on": "2026-12-02",
+  "items": [
+    {
+      "id": "usajobs-OEE-SFSIN-13103062-27-TA",
+      "title": "CISA - Scholarship for Service (SFS) Internship - Accepting Resumes, Transcripts, and SFS Agreements",
+      "organization": "Cybersecurity and Infrastructure Security Agency (Department of Homeland Security)",
+      "type": "Internship",
+      "description": "This is a CyberCorps® Scholarship for Service (SFS) resume repository for ONLY current SFS scholarship recipients. CISA is interested in recruiting SFS scholars to participate in the 2027 internship cohort. This program provides students with on-the-job…",
+      "eligibility": "Open to current students through the federal Pathways Internship program. Check the announcement for citizenship, enrollment and other requirements.",
+      "deadline": "2027-01-25",
+      "deadline_note": "Closes 11:59pm Eastern unless the announcement says otherwise. Some postings close early once they get enough applicants.",
+      "location": "Multiple Locations",
+      "pay": "$13–$33 per hour",
+      "cost": null,
+      "url": "https://www.usajobs.gov/job/891497900",
+      "source": "USAJOBS",
+      "verified_on": "2026-12-02"
+    },
+    {
+      "id": "usajobs-OEE-SFSPG-13105640-27-DW",
+      "title": "CISA - Scholarship for Service (SFS) Post Grad - Accepting Resumes, Transcripts, and SFS Agreements",
+      "organization": "Cybersecurity and Infrastructure Security Agency (Department of Homeland Security)",
+      "type": "Internship",
+      "description": "This is a CyberCorps® Scholarship for Service (SFS) resume repository for ONLY SFS scholarship recipients. CISA is interested in recruiting SFS scholars to participate in the 2027 post graduate cohort. Selectee(s) will receive a full-time position in the…",
+      "eligibility": "Open to current students through the federal Pathways Internship program. Check the announcement for citizenship, enrollment and other requirements.",
+      "deadline": "2027-01-25",
+      "deadline_note": "Closes 11:59pm Eastern unless the announcement says otherwise. Some postings close early once they get enough applicants.",
+      "location": "Multiple Locations",
+      "pay": "$34,799–$99,404 per year",
+      "cost": null,
+      "url": "https://www.usajobs.gov/job/893080300",
+      "source": "USAJOBS",
+      "verified_on": "2026-12-02"
+    }
+  ]
+}

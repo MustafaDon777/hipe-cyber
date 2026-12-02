@@ -244,5 +244,52 @@ class NewsTests(unittest.TestCase):
         self.assertTrue(self.dn.normalize_item(items[0], NEWS_SOURCE, NEWS_SETTINGS, NOW))
 
 
+def usajobs_item(**kw):
+    d = {
+        "PositionID": "TEST-123",
+        "PositionTitle": "IT Specialist (INFOSEC) Student Trainee",
+        "PositionURI": "https://www.usajobs.gov:443/job/123456",
+        "OrganizationName": "Cybersecurity and Infrastructure Security Agency",
+        "DepartmentName": "Department of Homeland Security",
+        "PositionLocationDisplay": "Washington, District of Columbia",
+        "ApplicationCloseDate": (NOW + timedelta(days=12)).strftime("%Y-%m-%dT23:59:59.9970"),
+        "PositionRemuneration": [{"MinimumRange": "45000", "MaximumRange": "60000", "Description": "Per Year"}],
+        "UserArea": {"Details": {"JobSummary": "<p>Support cybersecurity operations.</p>"}},
+    }
+    d.update(kw)
+    return {"MatchedObjectDescriptor": d}
+
+
+class UsajobsTests(unittest.TestCase):
+    def setUp(self):
+        import discover_opportunities
+        self.do = discover_opportunities
+        self.today = NOW.date()
+
+    def test_normalizes_valid(self):
+        o = self.do.normalize(usajobs_item(), "Internship", self.today)
+        self.assertEqual(o["url"], "https://www.usajobs.gov/job/123456")
+        self.assertEqual(o["pay"], "$45,000–$60,000 per year")
+        self.assertIn("Department of Homeland Security", o["organization"])
+        self.assertEqual(o["id"], "usajobs-TEST-123")
+
+    def test_rejects_closed(self):
+        with self.assertRaises(Rejected):
+            self.do.normalize(usajobs_item(ApplicationCloseDate=(NOW - timedelta(days=1)).strftime("%Y-%m-%dT23:59:59")), "Internship", self.today)
+
+    def test_rejects_unrelated(self):
+        item = usajobs_item(PositionTitle="Social Security Claims Assistant", UserArea={"Details": {"JobSummary": "Help the public."}})
+        with self.assertRaises(Rejected):
+            self.do.normalize(item, "Internship", self.today)
+
+    def test_rejects_offsite_link(self):
+        with self.assertRaises(Rejected):
+            self.do.normalize(usajobs_item(PositionURI="https://usajobs.gov.evil.com/x"), "Internship", self.today)
+
+    def test_no_credentials_means_skip(self):
+        with mock.patch.dict("os.environ", {}, clear=True):
+            self.assertIsNone(self.do.credentials())
+
+
 if __name__ == "__main__":
     unittest.main()

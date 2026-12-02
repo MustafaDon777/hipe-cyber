@@ -1,4 +1,4 @@
-name: Refresh events and news
+name: Refresh events, news and opportunities
 
 on:
   schedule:
@@ -44,15 +44,24 @@ jobs:
         continue-on-error: true
         run: python discover_news.py
 
+      - name: Collect USAJOBS opportunities
+        id: jobs
+        continue-on-error: true
+        env:
+          USAJOBS_API_KEY: ${{ secrets.USAJOBS_API_KEY }}
+          USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
+        run: python discover_opportunities.py
+
       - name: Check generated files are valid JSON
         run: |
           python -c "import json; d=json.load(open('../client/src/data/generatedEvents.json')); assert d['schema_version']==1 and isinstance(d['events'], list); print(len(d['events']), 'events')"
           python -c "import json; d=json.load(open('../client/src/data/generatedNews.json')); assert d['schema_version']==1 and isinstance(d['items'], list); print(len(d['items']), 'headlines')"
+          python -c "import json; d=json.load(open('../client/src/data/generatedOpportunities.json')); assert d['schema_version']==1 and isinstance(d['items'], list); print(len(d['items']), 'opportunities')"
 
       - name: Commit if changed
         working-directory: .
         run: |
-          FILES="client/src/data/generatedEvents.json client/src/data/generatedNews.json"
+          FILES="client/src/data/generatedEvents.json client/src/data/generatedNews.json client/src/data/generatedOpportunities.json"
           git add $FILES
           if git diff --cached --quiet; then
             echo "No changes."
@@ -60,12 +69,12 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore(data): refresh events and news"
+          git commit -m "chore(data): refresh events, news and opportunities"
           git pull --rebase origin "${GITHUB_REF_NAME}"
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Report source failures
-        if: steps.events.outcome == 'failure' || steps.news.outcome == 'failure'
+        if: steps.events.outcome == 'failure' || steps.news.outcome == 'failure' || steps.jobs.outcome == 'failure'
         run: |
-          echo "::warning::events=${{ steps.events.outcome }} news=${{ steps.news.outcome }}"
+          echo "::warning::events=${{ steps.events.outcome }} news=${{ steps.news.outcome }} jobs=${{ steps.jobs.outcome }}"
           exit 1

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-11-29T08:43:40+00:00",
+  "generated_at": "2026-12-02T06:46:21+00:00",
   "sources": [
     {
       "id": "owasp-foundation",
@@ -11,11 +11,96 @@
     {
       "id": "nist",
       "name": "NIST",
-      "ok": false,
-      "events": 0
+      "ok": true,
+      "events": 7
     }
   ],
   "events": [
+    {
+      "id": "48e5583e6b507332",
+      "title": "NICE Webinar - Breaking into Cyber: Gateway Roles and the Skills that Matter",
+      "organizer": "NIST",
+      "description": "Speakers: Patrick Edwards Data Analyst Opportunity@Work Kaylah Mackroy Program Manager San Diego Workforce Partnership Danielle Santos NICE Deputy Director and Lead for International Engagement NIST Synopsis: Upward mobility and economic opportunity",
+      "start": "2026-12-02T14:00:00-05:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Online",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2026/12/nice-webinar-breaking-cyber-gateway-roles-and-skills-matter",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
+    },
+    {
+      "id": "ffa05fd4b443c798",
+      "title": "NIST CSF 2.0 Semiconductor Manufacturing Profile Kick-Off Webinar",
+      "organizer": "NIST",
+      "description": "Join the NIST National Cybersecurity Center of Excellence (NCCoE) on December 10, 2026, for a webinar update on the Cybersecurity Framework (CSF) 2.0 Semiconductor Manufacturing Community Profile. In the coming weeks, the NCCoE will release a revised",
+      "start": "2026-12-10T12:00:00-05:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Online",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2026/12/nist-csf-20-semiconductor-manufacturing-profile-kick-webinar",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
+    },
+    {
+      "id": "769090b0845d888a",
+      "title": "Cybersecurity for Solopreneurs",
+      "organizer": "NIST",
+      "description": "According to the U.S. Small Business Administration Office of Advocacy, there are 34.8 million small businesses in the United States, comprising 99 % of all U.S. businesses. Of those, 81.9 % are “non-employer firms” with no paid employees other than",
+      "start": "2027-01-26T14:00:00-05:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Unknown",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2027/01/cybersecurity-solopreneurs",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
+    },
+    {
+      "id": "aa9c1f8aac9c878d",
+      "title": "FISSEA Winter Forum: February 9, 2027",
+      "organizer": "NIST",
+      "description": "FISSEA Forums are designed to provide opportunities for the exchange of best practices and discussion and engagement among members of the Federal Information Security Educators (FISSEA) community. FISSEA events in 2027 will be focused around the",
+      "start": "2027-02-09T13:00:00-05:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Unknown",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2027/02/fissea-winter-forum-february-9-2027",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
+    },
+    {
+      "id": "1a67e1c7bc0625ed",
+      "title": "NIST Small Business Cybersecurity Community of Interest Call",
+      "organizer": "NIST",
+      "description": "NIST's Small Business Cybersecurity Community of Interest (COI) has been established to convene the public and private sectors to share business insights, expertise, challenges, and perspectives to guide our work and assist NIST in addressing the",
+      "start": "2027-02-10T14:00:00-05:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Unknown",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2027/02/nist-small-business-cybersecurity-community-interest-call-0",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
+    },
     {
       "id": "75d0a24bbebbb103",
       "title": "OWASP BASC 2027",
@@ -32,6 +117,40 @@
       "source_id": "owasp-foundation",
       "source_name": "OWASP Foundation",
       "source_homepage": "https://owasp.org/events/"
+    },
+    {
+      "id": "9149098bc0b067f3",
+      "title": "NIST Small Business Cybersecurity Community of Interest Call",
+      "organizer": "NIST",
+      "description": "NIST's Small Business Cybersecurity Community of Interest (COI) has been established to convene the public and private sectors to share business insights, expertise, challenges, and perspectives to guide our work and assist NIST in addressing the",
+      "start": "2027-06-10T14:00:00-04:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Unknown",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2027/06/nist-small-business-cybersecurity-community-interest-call",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
+    },
+    {
+      "id": "fcddfae422a3c168",
+      "title": "NIST Small Business Cybersecurity Community of Interest Call",
+      "organizer": "NIST",
+      "description": "NIST's Small Business Cybersecurity Community of Interest (COI) has been established to convene the public and private sectors to share business insights, expertise, challenges, and perspectives to guide our work and assist NIST in addressing the",
+      "start": "2027-08-10T14:00:00-04:00",
+      "end": null,
+      "all_day": false,
+      "date_text": null,
+      "location": null,
+      "format": "Unknown",
+      "category": "Cybersecurity Workforce",
+      "url": "https://www.nist.gov/news-events/events/2027/08/nist-small-business-cybersecurity-community-interest-call",
+      "source_id": "nist",
+      "source_name": "NIST",
+      "source_homepage": "https://www.nist.gov/news-events/events"
     }
   ]
 }

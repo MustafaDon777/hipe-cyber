@@ -10,9 +10,23 @@ import { useNavigate } from 'react-router-dom';
 import EventPopUp from "../components/EventPopUp";
 import { useCurrentUserData } from '../hooks/useCurrentUserData';
 
+// event_date_time and reg_deadline are `datetime-local` strings ("2025-10-19T20:59"),
+// which Date reads as local time. NULL, '' or junk give null instead of 1969 / Invalid Date.
+function parseEventDate(value) {
+    if (!value) return null;
+    const date = new Date(value);
+    return isNaN(date.getTime()) ? null : date;
+}
+
+function formatEventDate(value) {
+    const date = parseEventDate(value);
+    return date ? date.toLocaleString() : "TBA";
+}
+
 function EventsPage(){
     const [events, setEvents] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [loadError, setLoadError] = useState(false);
     const [cybersecFilter,setCybersecFilter] = useState(); 
     const [appliedFilter,setAppliedFilter] = useState(); 
     const { signOut, isSignedIn } = useClerk();
@@ -32,6 +46,7 @@ function EventsPage(){
             
             if (error) {
                 console.error('Error fetching events:', error);
+                setLoadError(true);
             } else {
                 setEvents(data);
             }
@@ -41,14 +56,21 @@ function EventsPage(){
         fetchEvents();
     }, []);
 
-    const filteredEvents = events.filter( 
-        event=> { 
-            if(!appliedFilter || appliedFilter==""){ 
+    // Only upcoming events, soonest first. Past events drop off on their own;
+    // events with a blank or invalid date never show.
+    const now = new Date();
+    const filteredEvents = events
+        .filter(event => {
+            const eventDate = parseEventDate(event.event_date_time);
+            return eventDate !== null && eventDate > now;
+        })
+        .filter(event => {
+            if(!appliedFilter || appliedFilter==""){
                 return true;
             }
             return event.cybersec_interest?.toLowerCase()==appliedFilter.toLowerCase();
-        } 
-    ) 
+        })
+        .sort((a, b) => parseEventDate(a.event_date_time) - parseEventDate(b.event_date_time));
 
     const handleAppliedFilter = () => { 
         setAppliedFilter(cybersecFilter);
@@ -129,9 +151,9 @@ function EventsPage(){
                     <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_name}</div></td>
                     <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.host_name}</div></td> 
                     <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_desc}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{new Date(event.event_date_time).toLocaleString()}</div></td>
+                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{formatEventDate(event.event_date_time)}</div></td>
                     <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{event.event_type}</div></td>
-                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{new Date(event.reg_deadline).toLocaleString()}</div></td>
+                    <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div>{formatEventDate(event.reg_deadline)}</div></td>
                     <td className="font-Text pl-8 pr-8 pt-4 pb-4 border-b-2"><div><button  
                                                                                     onClick={()=>handleRegister(event)}
                                                                                     disabled={currentUserData?.is_banned} 
@@ -188,14 +210,14 @@ function EventsPage(){
             />
 
         <SlideInText> 
-            <div className="w-full flex justify-center"> 
-                <div id="event-container" className="flex flex-col justify-center align-center gap-12 pt-8 mt-16 mb-8  "> 
-                    <div id="event-button-container" className="self-center h-[10rem] w-[50rem] pt-8 bg-[#F9F4F4] rounded-xl border-4 border-[#00A6FB]"> 
-                        <div className="gap-4 mb-4"> 
+            <div className="w-full flex justify-center px-4">
+                <div id="event-container" className="w-full max-w-[62rem] flex flex-col justify-center align-center gap-12 pt-8 mt-16 mb-8  ">
+                    <div id="event-button-container" className="self-center min-h-[10rem] w-full max-w-[50rem] pt-8 pb-4 px-4 bg-[#F9F4F4] rounded-xl border-4 border-[#00A6FB]">
+                        <div className="gap-4 mb-4">
                             <h1 className="font-Heading text-2xl text-center">Welcome to Events</h1>
                             <h2 className="font-SubHeading text-xl text-center">Host your own events or join community sessions to learn and connect.</h2>
                         </div>
-                        <div id="button-container" className="flex justify-center gap-6"> 
+                        <div id="button-container" className="flex flex-wrap justify-center gap-x-6 gap-y-3">
                             <div className="h-1xl w-36"> 
                                   <Link 
                                     to={isSignedIn ? "/eventform" :"/sign-in"}
@@ -205,7 +227,7 @@ function EventsPage(){
                                 </Link>  
                                 
                             </div> 
-                            <div className="flex gap-2"> 
+                            <div className="flex flex-wrap justify-center gap-2">
                                 <select
                                     value={cybersecFilter}
                                     onChange={(e) => setCybersecFilter(e.target.value)}
@@ -243,11 +265,26 @@ function EventsPage(){
                     </div> 
 
                     <div className="flex justify-center"> 
-                        <h2 className="font-SubHeading text-center text-4xl text-[#F9F4F4]">Available Events</h2>
+                        <h2 className="font-SubHeading text-center text-4xl text-[#F9F4F4]">Upcoming Events</h2>
                     </div>
-        
-                    <div id="event-display-container" className="h-[40rem] pr-4 pb-4 w-[62rem] overflow-auto bg-[#F9F4F4] rounded-xl border-4 border-[#00A6FB]"> 
-                        <div id="event-display" className=""> 
+
+                    {/* overflow-auto lets the wide table scroll inside the box on small screens */}
+                    <div id="event-display-container" className="max-h-[40rem] pr-4 pb-4 w-full overflow-auto bg-[#F9F4F4] rounded-xl border-4 border-[#00A6FB]">
+                        <div id="event-display" className="">
+                            {loading ? (
+                                <p className="font-SubHeading text-xl text-center pt-12 pb-8 pl-4">Loading events...</p>
+                            ) : loadError ? (
+                                <p className="font-SubHeading text-xl text-center pt-12 pb-8 pl-4">Couldn't load events. Please refresh the page to try again.</p>
+                            ) : filteredEvents.length === 0 ? (
+                                <div className="text-center pt-12 pb-8 pl-4">
+                                    <h3 className="font-SubHeading text-2xl">No upcoming events</h3>
+                                    <p className="font-Text text-lg mt-2">
+                                        {appliedFilter
+                                            ? "Nothing coming up in this area of cybersecurity. Try another filter or choose No Selection."
+                                            : "Check back soon, or host one yourself."}
+                                    </p>
+                                </div>
+                            ) : (
                             <table className="">
                                 <thead>
                                     <tr className=" text-left border-t-2 border-b-2"> 
@@ -276,7 +313,8 @@ function EventsPage(){
                             </tbody>
 
                             </table>
-                            
+                            )}
+
 
                         </div>
                         

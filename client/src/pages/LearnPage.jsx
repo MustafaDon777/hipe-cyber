@@ -51,7 +51,7 @@ function LearnPage () {
                                 </NavBar>
                             
                             <SlideInText>
-                                <section id="hero" className="mt-32 mb-4 flex justify-center items-center gap-4">
+                                <section id="hero" className="mt-32 mb-4 px-4 flex flex-col md:flex-row justify-center items-center gap-4">
                                     <div id="greeting-container"> 
                                         <div className="mt-2 mb-2"> 
                                             <h1 className="text-[#F9F4F4] text-center text-4xl font-Heading"> Welcome to the Learning Hub!</h1>
@@ -74,7 +74,7 @@ function LearnPage () {
                                     </div>
                                     <div id="foundation-info-container"className="relative"> 
 
-                                        <div className="h-56 sm:h-64 xl:h-80 2xl:h-96"> 
+                                        <div className="h-80 2xl:h-96"> 
                                             <Carousel id="my-carousel" slideInterval={6000}> 
                                                 <div className="relative flex justify-center items-center" key={0}> 
                                                     <SmallHeroCard className="relative flex justify-center items-center" key={0}> 

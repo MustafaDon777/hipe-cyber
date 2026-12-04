@@ -50,10 +50,10 @@ function CloudResourcePage () {
                                 </NavBar>   
                             <SlideInText> 
                                 <section id="hero" className="mt-32 mb-4"> 
-                                    <div id="Network-greeting-container" className="flex justify-center items-center gap-8"> 
+                                    <div id="Network-greeting-container" className="flex flex-col md:flex-row justify-center items-center gap-8 px-4"> 
                                         <div> 
                                             <div> 
-                                                <h1 className="text-[#F9F4F4] font-Heading text-5xl text-center">Welcome, to Cloud resources!</h1>
+                                                <h1 className="text-[#F9F4F4] font-Heading text-4xl md:text-5xl text-center">Welcome, to Cloud resources!</h1>
                                             </div> 
 
                                             <div> 
@@ -72,9 +72,9 @@ function CloudResourcePage () {
                                 <section id="resources"> 
                                     <SlideInText>
                                         <div className="mb-2 mt-2"> 
-                                            <h1 className="text-[#F9F4F4] text-4xl text-center font-Heading">Available Resources</h1> 
+                                            <h1 className="text-[#F9F4F4] text-3xl md:text-4xl text-center font-Heading px-4">Available Resources</h1> 
                                         </div>
-                                        <div className="flex gap-4 justify-center items-center mt-8 mb-8"> 
+                                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 justify-items-center gap-4 w-full px-4 mt-8 mb-8"> 
                                             <SmallHeroCard>
                                                 <div id="card-content-container">   
                                                     <div className="mt-2 mb-2"> 
@@ -152,7 +152,7 @@ function CloudResourcePage () {
                                             </SmallHeroCard>
                                         </div> 
                                     
-                                        <div className="flex gap-4 justify-center items-center mt-8 mb-8">
+                                        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 justify-items-center gap-4 w-full px-4 mt-8 mb-8">
                                             
                                             <SmallHeroCard> 
                                                 <div id="card-content-container">   

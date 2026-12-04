@@ -49,24 +49,59 @@ function EventForm(){
     };
 
 
-    const getSingleVal = (selectId) => { 
+    const getSingleVal = (selectId) => {
         return document.getElementById(selectId).value;
 
     }
 
+    // Required inputs (by element id), in the order they appear on the form.
+    const requiredFields = [
+        { id: "evName", message: "Please enter an event name." },
+        { id: "evDate", message: "Please choose the event date and time." },
+        { id: "reg-deadline", message: "Please choose a registration deadline." },
+    ];
+    const [errors, setErrors] = useState({});
+    const hasErrors = Object.values(errors).some(Boolean);
 
+    const clearError = (id) => {
+        if (errors[id]) setErrors(prev => ({ ...prev, [id]: undefined }));
+    };
 
-    const submitEvent = async () => { 
+    const requiredInputProps = (id) => ({
+        id,
+        required: true,
+        "aria-invalid": !!errors[id],
+        "aria-describedby": errors[id] ? `${id}-error` : undefined,
+        onChange: () => clearError(id),
+        className: `bg-[#F9F4F4] text-[#09090B] border-2 ${errors[id] ? "border-red-600" : "border-[#09090B]"} w-11/12 rounded-sm`,
+    });
 
-        if(!isLoaded || !user){ 
+    const renderError = (id) => errors[id] && (
+        <p id={`${id}-error`} className="font-Text text-sm text-red-600">{errors[id]}</p>
+    );
+
+    const submitEvent = async () => {
+
+        if(!isLoaded || !user){
             alert("no user found");
             return;
         }
 
+        // A datetime-local input's value is '' until a full date and time is picked.
+        const newErrors = {};
+        requiredFields.forEach(({ id, message }) => {
+            if (getSingleVal(id).trim() === "") newErrors[id] = message;
+        });
+        setErrors(newErrors);
+        const firstMissing = requiredFields.find(({ id }) => newErrors[id]);
+        if (firstMissing) {
+            document.getElementById(firstMissing.id).focus();
+            return;
+        }
 
-        const savedEventData ={ 
+        const savedEventData ={
             clerk_user_id: user.id,
-            event_name: getSingleVal("evName"),  
+            event_name: getSingleVal("evName").trim(),
             host_name:getSingleVal("hostName"), 
             event_desc:getSingleVal("evDescrip"), 
             event_date_time:getSingleVal("evDate"),
@@ -115,23 +150,24 @@ function EventForm(){
                         Sign out
                     </button>
                </NavBar>
-               <div className="flex justify-center align-center pt-16"> 
-                <SlideInText> 
-                    <div id="form-container" className="h-[45rem] w-[40rem]   bg-[#F9F4F4] rounded-lg pt-48 mt-16 flex flex-col justify-center gap-6 border-4 border-[#00A6FB] overflow-y-scroll"> 
-                        <div className="mt-4  "> 
+               <div className="pt-16 px-4">
+                <SlideInText>
+                    <div id="form-container" className="h-[45rem] w-full max-w-[40rem]   bg-[#F9F4F4] rounded-lg pt-6 pb-8 mt-16 flex flex-col gap-6 border-4 border-[#00A6FB] overflow-y-scroll">
+                        <div className="mt-4  ">
                             <h1 className="font-Heading text-center  text-3xl">Host A Event</h1>
+                            <p className="font-Text text-center text-base mt-2">Fields marked <span className="text-red-600">*</span> are required.</p>
                         </div>
 
-                        <div> 
-                            <form className="text-[#09090B] "> 
-                                <div className="pl-4 "> 
-                                    <label htmlFor="evName" className="font-SubHeading font-medium text-base">Event Name: </label>
-                                    <input type="text"  
-                                        className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm"
-                                        id="evName"
-                                        placeholder="Enter event name"  
-                                    />  
-                                    
+                        <div>
+                            {/* Saving happens in submitEvent (the button's onClick), so never let the form submit natively and reload the page. */}
+                            <form className="text-[#09090B] " noValidate onSubmit={(e) => e.preventDefault()}>
+                                <div className="pl-4 ">
+                                    <label htmlFor="evName" className="font-SubHeading font-medium text-base">Event Name <span className="text-red-600" aria-hidden="true">*</span></label>
+                                    <input type="text"
+                                        {...requiredInputProps("evName")}
+                                        placeholder="Enter event name"
+                                    />
+                                    {renderError("evName")}
                                 </div>
 
                                 <div className="pl-4"> 
@@ -154,17 +190,16 @@ function EventForm(){
                                 </div>
 
                                 <div className="pl-4"> 
-                                    <label htmlFor="evDate" className="font-SubHeading font-medium text-base">Event Date & Time: </label>
+                                    <label htmlFor="evDate" className="font-SubHeading font-medium text-base">Event Date & Time <span className="text-red-600" aria-hidden="true">*</span></label>
                                     <input type="datetime-local"
-                                        className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm"  
-                                        id="evDate"
-
-                                    /> 
-                                </div> 
+                                        {...requiredInputProps("evDate")}
+                                    />
+                                    {renderError("evDate")}
+                                </div>
 
 
                                 <div id="Technical-Experience" className="mb-2 pl-4 "> 
-                                    <label htmlFor="technical-experience" className="font-SubHeading font-medium text-nowrap text-base">Recommended Technical Experience</label> 
+                                    <label htmlFor="tech-exp" className="font-SubHeading font-medium text-base">Recommended Technical Experience</label> 
                                     <select id="tech-exp"
                                     name="tech-experience"  className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm">
                                         <option value="">No Selection</option>
@@ -176,7 +211,7 @@ function EventForm(){
                                 </div> 
 
                                 <div id="Technical-Knowledge" className="mb-2 pl-4"> 
-                                    <label htmlFor="technical-Knowledge" className="font-SubHeading font-medium text-base">Recommended Technical Knowledge</label> 
+                                    <label htmlFor="tech-knowledge" className="font-SubHeading font-medium text-base">Recommended Technical Knowledge</label> 
                                     <select id="tech-knowledge"
                                     name="tech-knowledge" className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm  ">
                                         <option value="">No Selection</option>
@@ -188,7 +223,7 @@ function EventForm(){
                                 </div> 
 
                                 <div id="Cybersecurity-Familiarity" className="mb-2 pl-4"> 
-                                    <label htmlFor="security-Familiarity" className="font-SubHeading font-medium text-nowrap text-base">Recommended Cybersecurity Familarity</label> 
+                                    <label htmlFor="security-Familiarity" className="font-SubHeading font-medium text-base">Recommended Cybersecurity Familarity</label> 
                                     <select id="security-Familiarity" 
                                     name="security-Familiarity" className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B]  w-11/12  rounded-sm ">
                                         <option value="">No Selection</option>
@@ -229,7 +264,7 @@ function EventForm(){
                                 </div>
 
                                 <div id="event-Type" className="mb-2 pl-4"> 
-                                    <label htmlFor="event-Type" className="font-SubHeading font-medium text-nowrap text-base">What type of event is this?</label> 
+                                    <label htmlFor="event-type" className="font-SubHeading font-medium text-base">What type of event is this?</label> 
                                     <select id="event-type" 
                                     name="event-type" className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B]  w-11/12  rounded-sm ">
                                         <option value="">No Selection</option>
@@ -241,7 +276,7 @@ function EventForm(){
 
 
                                 <div id="event-location" className="mb-2 pl-4"> 
-                                    <label htmlFor="event-location" className="font-SubHeading font-medium text-nowrap text-base">Event Location</label>
+                                    <label htmlFor="event_location" className="font-SubHeading font-medium text-base">Event Location</label>
                                     <input type="text" 
                                         className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm"
                                         id="event_location" 
@@ -250,7 +285,7 @@ function EventForm(){
                                 </div>
 
                                 <div id="reg-Platform" className="mb-2 pl-4"> 
-                                    <label htmlFor="reg-Platform" className="font-SubHeading font-medium text-nowrap text-base">Registration Platform</label> 
+                                    <label htmlFor="reg-platform" className="font-SubHeading font-medium text-base">Registration Platform</label> 
                                     <select id="reg-platform" 
                                     name="reg-platform" className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B]  w-11/12  rounded-sm ">
                                         <option value="">No Selection</option>
@@ -262,7 +297,7 @@ function EventForm(){
                                 </div> 
 
                                 <div id="reg-Link" className="mb-2 pl-4"> 
-                                    <label htmlFor="reg-link" className="font-SubHeading font-medium text-nowrap text-base">Registration Link</label>
+                                    <label htmlFor="reg-link" className="font-SubHeading font-medium text-base">Registration Link</label>
                                     <input type="text" 
                                         className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm"
                                         id="reg-link" 
@@ -271,20 +306,23 @@ function EventForm(){
                                 </div>
 
                                 <div className="pl-4"> 
-                                    <label htmlFor="regDeadline" className="font-SubHeading font-medium text-base">Registration Deadline</label>
+                                    <label htmlFor="reg-deadline" className="font-SubHeading font-medium text-base">Registration Deadline <span className="text-red-600" aria-hidden="true">*</span></label>
                                     <input type="datetime-local"
-                                        className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm"  
-                                        id="reg-deadline"
-
-                                    /> 
-                                </div>  
+                                        {...requiredInputProps("reg-deadline")}
+                                    />
+                                    {renderError("reg-deadline")}
+                                </div>
 
 
 
                                                 
 
                                 
-                                <div className="flex justify-center mt-8"> 
+                                {hasErrors && (
+                                    <p role="alert" className="font-Text text-base text-red-600 text-center mt-6 px-4">Please fill in the required fields marked *.</p>
+                                )}
+
+                                <div className="flex justify-center mt-8">
                                     <button className="font-Text font-medium  text-center text-[#F9F4F4] rounded-full bg-[#00A6FB] h-1xl w-36 cursor-pointer hover:scale-125 transition" 
                                     type="button"
                                     onClick={submitEvent}   

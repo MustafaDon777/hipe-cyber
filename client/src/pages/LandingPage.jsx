@@ -62,18 +62,18 @@ function LandingPage(){
     
     <AnimatedBackGround> 
         <section id="hero" className=" text-[#F9F4F4] min-h-screen w-full flex flex-col justify-center gap-6">  
-            <div className=" text-center "> 
-                <h1 className="font-Heading font-bold text-7xl">Welcome to HIPE-CYBER!</h1>  
+            <div className=" text-center px-4"> 
+                <h1 className="font-Heading font-bold text-5xl md:text-7xl">Welcome to HIPE-CYBER!</h1>  
             </div> 
-            <div className="text-center"> 
-                <h2 className="font-SubHeading font-semibold text-5xl animate-pulse">Cybersecurity made simple for every CUNY student.</h2> 
+            <div className="text-center px-4"> 
+                <h2 className="font-SubHeading font-semibold text-4xl md:text-5xl animate-pulse">Cybersecurity made simple for every CUNY student.</h2> 
             </div> 
-            <div className="flex justify-center gap-8">  
+            <div className="flex justify-center gap-4 md:gap-8 px-4">  
                  <SignedOut>
                     <Link
                         to="/sign-in"
                         className="font-SubHeading font-bold text-2xl rounded-full bg-[#00A6FB]  
-                        h-1xl w-48 p-2 cursor-pointer hover:scale-125 transition flex items-center justify-center"
+                        h-1xl w-40 md:w-48 p-2 cursor-pointer hover:scale-125 transition flex items-center justify-center"
                     >
                          Sign In
                     </Link>
@@ -81,7 +81,7 @@ function LandingPage(){
                     <Link
                         to="/sign-up"
                         className="font-SubHeading font-bold text-2xl rounded-full bg-[#00A6FB]  
-                        h-1xl w-48 p-2 cursor-pointer hover:scale-125 transition flex items-center justify-center"
+                        h-1xl w-40 md:w-48 p-2 cursor-pointer hover:scale-125 transition flex items-center justify-center"
                     >
                         Sign Up
                     </Link>
@@ -93,12 +93,13 @@ function LandingPage(){
     
         <section id="about" className="bg-[#09090B] text-[#F9F4F4] text-center min-h-screen w-full flex flex-col items-center justify-center" > 
         <SlideInText> 
-            <h1 className="font-SubHeading font-bold text-[#00A6FB] text-6xl mb-4">About Us</h1> 
-            <div id="about-container" className="flex ">  
-                <div> 
-                    <ShieldUser size={256} color={"#00A6FB"}/>
+            <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl md:text-6xl mb-4">About Us</h1>
+            {/* Stacks below lg; from lg up it is the icon + a 768px text column (max-w-5xl = 256 + 768). */}
+            <div id="about-container" className="flex flex-col lg:flex-row items-center w-full max-w-5xl px-4 lg:px-0">
+                <div className="shrink-0">
+                    <ShieldUser size={256} color={"#00A6FB"} className="w-40 h-40 md:w-64 md:h-64"/>
                 </div>
-                <div className="h-xl w-3xl text-wrap place-self-center"> 
+                <div className="w-full lg:w-auto lg:flex-1 text-wrap place-self-center">
                     <p className="font-Text font-medium text-[#F9F4F4] text-center text-2xl "> 
                         Our platform is built for CUNY students of all majors and experience levels, making it easy to learn about cybersecurity in a way that fits your interests.  
                         By creating a profile with your background, goals, and skills, you’ll get content that’s relevant to you.  
@@ -113,12 +114,12 @@ function LandingPage(){
         <section id="mission" className=" bg-[#09090B] text-[#F9F4F4] text-center min-h-screen w-full flex flex-col items-center justify-center"> 
           <SlideInText>  
             <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl mb-4">Our Mission</h1>    
-            <div id="mission-container" className="flex"> 
-                <div class>  
-                    <GlobeLock size={192} color={"#00A6FB"}/>
+            <div id="mission-container" className="flex flex-col lg:flex-row items-center w-full max-w-[60rem] px-4 lg:px-0">
+                <div className="shrink-0">
+                    <GlobeLock size={192} color={"#00A6FB"} className="w-32 h-32 md:w-48 md:h-48"/>
                 </div>
-            
-                <div className="font-Text font-medium text-2xl h-xl w-3xl text-wrap place-self-center"> 
+
+                <div className="font-Text font-medium text-2xl w-full lg:w-auto lg:flex-1 text-wrap place-self-center">
                     <p>  
                         Our mission is to help CUNY students learn about cybersecurity in a way that is simple and convenient.  
                         We aim to create a space where all students can grow, no matter their major, background, or skill level.  
@@ -134,18 +135,18 @@ function LandingPage(){
         <section id="values" className="bg-[#09090B] text-[#F9F4F4] text-center min-h-screen w-full flex flex-col items-center justify-center"> 
           <SlideInText> 
             <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl mb-4"> Our Values</h1> 
-            <div className="font-Text font-medium text-2xl h-xl w-3xl text-wrap place-self-center"> 
-                <div className="flex gap-4 items-center"> 
-                    <ShieldCheck size={192} color={"#00A6FB"} />
+            <div className="font-Text font-medium text-2xl w-full max-w-3xl px-4 md:px-0 space-y-4 md:space-y-0 text-wrap place-self-center">
+                <div className="flex gap-4 items-center">
+                    <ShieldCheck size={192} color={"#00A6FB"} className="shrink-0 w-20 h-20 md:w-48 md:h-48" />
                     <p>Integrity: We stay honest in everything we do, from how we learn security to how we treat each other. </p>
                 </div>
-                <div className="flex gap-4 items-center">  
-                  <Handshake size={192} color={"#00A6FB"}/>  
-                  <p>Collaboration: We support each other's growth by working together, sharing resources, and tackling challenges as one community.</p>  
+                <div className="flex gap-4 items-center">
+                  <Handshake size={192} color={"#00A6FB"} className="shrink-0 w-20 h-20 md:w-48 md:h-48"/>
+                  <p>Collaboration: We support each other's growth by working together, sharing resources, and tackling challenges as one community.</p>
                 </div>
-                  
-                <div className="flex gap-4 items-center"> 
-                    <Globe size={192} color={"#00A6FB"}/>
+
+                <div className="flex gap-4 items-center">
+                    <Globe size={192} color={"#00A6FB"} className="shrink-0 w-20 h-20 md:w-48 md:h-48"/>
                     <p>Inclusivity: We welcome all CUNY students, regardless of background, major, or experience level—everyone has a place here. </p>   
                 </div>
                  
@@ -157,7 +158,7 @@ function LandingPage(){
            <SlideInText> 
             <h1 className="font-SubHeading font-bold text-[#00A6FB] text-5xl text-center mb-4">Our Features</h1> 
             <div id="feature-container" className="flex flex-col justify-center  pt-2"> 
-                <div id="top-row" className="flex gap-6 mb-4">  
+                <div id="top-row" className="flex flex-wrap justify-center gap-6 mb-4">  
                     <HeroCard> 
                         <div className="h-12 pt-3"> 
                             <h2 className="font-SubHeading font-bold text-2xl">Current Events</h2> 
@@ -219,7 +220,7 @@ function LandingPage(){
                         
                     </HeroCard> 
                 </div>
-               <div id="bottom-row" className="flex gap-6 mb-8">
+               <div id="bottom-row" className="flex flex-wrap justify-center gap-6 mb-8">
                     <HeroCard> 
                         <div className="h-12 pt-3"> 
                         <h2 className="font-SubHeading font-bold text-2xl">Get Involved</h2>    

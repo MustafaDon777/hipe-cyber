@@ -362,10 +362,10 @@ function ForumPage() {
             </NavBar>
 
             <SlideInText>
-                <div className="text-center mt-32 mb-4">
-                    <h1 className="font-Heading text-5xl text-[#F9F4F4] hover:text-[#00A6FB] hover:scale-125 transition">Welcome to the forum!</h1>
+                <div className="text-center mt-32 mb-4 px-4">
+                    <h1 className="font-Heading text-4xl md:text-5xl text-[#F9F4F4] hover:text-[#00A6FB] hover:scale-125 transition">Welcome to the forum!</h1>
                 </div>
-                <div className="text-center mb-4">
+                <div className="text-center mb-4 px-4">
                     <h2 className="font-SubHeading text-2xl text-[#F9F4F4] animate-pulse">A place to connect and grow together.</h2>
                 </div>
 
@@ -387,8 +387,8 @@ function ForumPage() {
                     </div>
                 )}
 
-                <div id="wrapper" className="flex justify-center items-center gap-8 mt-8 mb-16">
-                    <div id="forum-accordian">
+                <div id="wrapper" className="flex flex-col lg:flex-row justify-center items-center gap-8 mt-8 mb-16 px-4 w-full">
+                    <div id="forum-accordian" className="w-full max-w-[40rem] lg:w-auto">
                         <ForumAccordian
                             channels={channels}
                             activeChannelId={activeChannelId}
@@ -396,7 +396,7 @@ function ForumPage() {
                         />
                     </div>
 
-                    <div id="chat-screen" className="flex flex-col h-[42rem] w-[40rem] justify-between border-[#00A6FB] border-solid border-2 rounded-xl">
+                    <div id="chat-screen" className="flex flex-col h-[42rem] w-full max-w-[40rem] justify-between border-[#00A6FB] border-solid border-2 rounded-xl">
                         {activeChannelId && getActiveChannel() && (
                             <div className="bg-[#09090B] border-b-2 border-[#00A6FB] p-4">
                                 <div className="flex items-center gap-2">

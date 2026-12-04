@@ -260,18 +260,15 @@ function ProfilePage() {
 
       
         <SlideInText> 
-                <div id="profile-container" className="h-[55rem]  w-[75rem]   mt-24 rounded-xl place-self-center bg-white mt-16 mb-16"> 
+                {/* Fluid up to the original 75rem; min-height (not a fixed height) so the card grows with its content instead of clipping it */}
+                <div id="profile-container" className="w-[calc(100%-2rem)] max-w-[75rem] md:min-h-[55rem] pb-8 mt-24 rounded-xl place-self-center bg-white mb-16 break-words"> 
 
                 <div className=" mb-4"> 
-                    <h1 className="font-Heading text-end text-2xl pt-2 pr-8 mb-8">{user?.firstName}'s Profile</h1>
+                    <h1 className="font-Heading text-end text-2xl pt-2 pl-4 pr-4 md:pr-8 mb-8">{user?.firstName}'s Profile</h1>
                 </div>
                 <div className="mb-4"> 
-                    <h1 className="font-SubHeading text-center text-2xl">Welcome, to your Profile {user?.firstName}!</h1>     
+                    <h1 className="font-SubHeading text-center text-2xl px-4">Welcome, to your Profile {user?.firstName}!</h1>     
                 </div> 
-
-                <div className="mb-4"> 
-                    <h2 className="font-SubHeading text-center text-xl ">You've been a member since {preferences?.created_at ? new Date(preferences.created_at).toLocaleDateString() : 'N/A'}!</h2>    
-                </div>
 
                 <div className="mb-8"> 
                     <h1 className="font-SubHeading text-center text-2xl">Your Preferences</h1>
@@ -288,22 +285,22 @@ function ProfilePage() {
                 // VIEW MODE 
                     
                     <div> 
-                        <div id="text-container" className="flex gap-8 justify-center pl-1">
+                        <div id="text-container" className="flex flex-col md:flex-row md:gap-8 justify-center px-4">
                             <div id="left-col"> 
-                                <p className="font-Text text-2xl">CUNY Campus: {displayValue(preferences.cuny_campus)}</p>
-                                <p className="font-Text text-2xl">Major: {displayArray(preferences.major)}</p>
-                                <p className="font-Text text-2xl">Minor: {displayValue(preferences.minor)}</p>
-                                <p className="font-Text text-2xl">Interested Industry: {displayArray(preferences.interested_industry)} </p>
-                                <p className="font-Text text-2xl">Career Goals: {displayValue(preferences.career_goals)} </p>
-                                <p className="font-Text text-2xl">Current Status: {displayValue(preferences.user_role)} </p>            
+                                <p className="font-Text text-xl md:text-2xl">CUNY Campus: {displayValue(preferences.cuny_campus)}</p>
+                                <p className="font-Text text-xl md:text-2xl">Major: {displayArray(preferences.major)}</p>
+                                <p className="font-Text text-xl md:text-2xl">Minor: {displayValue(preferences.minor)}</p>
+                                <p className="font-Text text-xl md:text-2xl">Interested Industry: {displayArray(preferences.interested_industry)} </p>
+                                <p className="font-Text text-xl md:text-2xl">Career Goals: {displayValue(preferences.career_goals)} </p>
+                                <p className="font-Text text-xl md:text-2xl">Current Status: {displayValue(preferences.user_role)} </p>            
                             </div> 
 
                             <div id="right-col"> 
-                                <p className="font-Text text-2xl">Technical Experience: {displayValue(preferences.technical_experience)} </p>
-                                <p className="font-Text text-2xl">Technical Knowledge: {displayValue(preferences.technical_knowledge)} </p>
-                                <p className="font-Text text-2xl">Cybersecurity Interest: {displayArray(preferences.cybersecurity_interest)}</p>
-                                <p className="font-Text text-2xl">Cybersecurity Familiarity: {displayValue(preferences.cybersecurity_familiarity)} </p>
-                                <p className="font-Text text-2xl">Certifications: {displayArray(preferences.certifications)} </p>
+                                <p className="font-Text text-xl md:text-2xl">Technical Experience: {displayValue(preferences.technical_experience)} </p>
+                                <p className="font-Text text-xl md:text-2xl">Technical Knowledge: {displayValue(preferences.technical_knowledge)} </p>
+                                <p className="font-Text text-xl md:text-2xl">Cybersecurity Interest: {displayArray(preferences.cybersecurity_interest)}</p>
+                                <p className="font-Text text-xl md:text-2xl">Cybersecurity Familiarity: {displayValue(preferences.cybersecurity_familiarity)} </p>
+                                <p className="font-Text text-xl md:text-2xl">Certifications: {displayArray(preferences.certifications)} </p>
                             </div>
                         </div>
                         
@@ -319,7 +316,8 @@ function ProfilePage() {
                     </div>
                 ) : (
 
-                    <div id="pref-container" className="flex justify-center pl-8 pr-8 ">
+                    <div id="pref-container" className="flex flex-col lg:flex-row lg:justify-center px-4 md:px-8 ">
+                        {/* One column below lg; from lg up: left col, right col, then the button, side by side */}
                         <div id="left-col"> 
                             <div id="campus" className="mb-2"> 
                                 <label htmlFor="CunyCampus" className="font-SubHeading font-medium text-base">Which CUNY do you attend?</label> 
@@ -563,7 +561,7 @@ function ProfilePage() {
 
                         <div id="right-col"> 
                             <div id="Technical-Experience" className="mb-2"> 
-                                <label htmlFor="technical-experience" className="font-SubHeading font-medium text-nowrap text-base">How much hands-on Technical Experience do you have?</label> 
+                                <label htmlFor="technical-experience" className="font-SubHeading font-medium lg:text-nowrap text-base">How much hands-on Technical Experience do you have?</label> 
                                 <select id="tech-exp" defaultValue={preferences.technical_experience}
                                 name="tech-experience"  className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] w-11/12 rounded-sm">
                                     <option value="">No Selection</option>
@@ -616,7 +614,7 @@ function ProfilePage() {
                             </div>
 
                             <div id="Cybersecurity-Familiarity" className="mb-2"> 
-                                <label htmlFor="security-Familiarity" className="font-SubHeading font-medium text-nowrap text-base">How familiar are you with cybersecurity tools or concepts?</label> 
+                                <label htmlFor="security-Familiarity" className="font-SubHeading font-medium lg:text-nowrap text-base">How familiar are you with cybersecurity tools or concepts?</label> 
                                 <select id="security-Familiarity" defaultValue={preferences.cybersecurity_familiarity}
                                 name="security-Familiarity" className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B]  w-11/12  rounded-sm ">
                                     <option value="">No Selection</option>
@@ -694,7 +692,8 @@ function ProfilePage() {
                     </div> 
                     <hr></hr> 
 
-                    <div id="event-card-container" className=" flex justify-center gap-2 mt-4 pl-4"> 
+                    {/* EventCard has a fixed h-48; let cards grow (*:h-auto *:min-h-48) so long text can't push Cancel out over the next row */}
+                    <div id="event-card-container" className=" flex flex-wrap justify-center gap-2 mt-4 px-4 *:h-auto *:min-h-48"> 
                         
                         {registeredEvents.map(event => (
                         <EventCard key={event.id}> 

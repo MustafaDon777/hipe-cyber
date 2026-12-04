@@ -22,7 +22,7 @@ function ForumAccordian ({ channels, activeChannelId, onChannelSelect }) {
 
     return ( 
         <>  
-            <div id="accordian" className="w-72"> 
+            <div id="accordian" className="w-full lg:w-72"> 
                 {channels.map((channel, i) => ( 
                     <div 
                         key={channel.id} 

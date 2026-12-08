@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Clock, ExternalLink, Globe, MapPin, Search, ShieldCheck, X } from "lucide-react";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
+import { nycGroups, nycGroupsVerifiedOn } from "../data/nycGroups";
 import { badgeParts, eventsGeneratedAt, formatWhen, loadEvents, parseStart } from "../lib/events";
 
 const FORMATS = ["All", "Online", "In person", "Hybrid"];
@@ -177,6 +178,25 @@ function EventsPage() {
                             </p>
                         </div>
                     )}
+
+                    <div className="mt-16">
+                        <p className="font-SubHeading text-sm uppercase tracking-widest text-[#00A6FB]">In New York City</p>
+                        <h2 className="mt-2 font-SubHeading text-3xl">NYC groups to follow</h2>
+                        <p className="mt-2 max-w-2xl font-Text text-[#9CA3AF]">These groups run cybersecurity events in the city every year. Follow them so you hear about the next one first.</p>
+                        <div className="mt-6 grid gap-5 md:grid-cols-2">
+                            {nycGroups.map((g) => (
+                                <a key={g.url} href={g.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-2 rounded-2xl border border-white/10 bg-[#0B1220] p-6 transition hover:border-[#00A6FB]/60">
+                                    <div className="flex items-start justify-between gap-3">
+                                        <h3 className="font-SubHeading text-lg text-[#F9F4F4]">{g.name}</h3>
+                                        <ExternalLink size={16} className="mt-1 shrink-0 text-[#6B7280] group-hover:text-[#7DD3FC]" />
+                                    </div>
+                                    <p className="font-Text text-[#D1D5DB]">{g.what}</p>
+                                    <p className="mt-auto inline-flex items-center gap-2 pt-1 font-Text text-sm text-[#9CA3AF]"><Clock size={14} className="text-[#00A6FB]" />{g.when}</p>
+                                </a>
+                            ))}
+                        </div>
+                        <p className="mt-3 font-Text text-xs text-[#6B7280]">Checked {new Date(`${nycGroupsVerifiedOn}T12:00:00Z`).toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" })}.</p>
+                    </div>
 
                     <div className="mt-12 rounded-2xl border border-white/10 bg-[#0B1220] p-5 font-Text text-sm text-[#9CA3AF]">
                         <p>

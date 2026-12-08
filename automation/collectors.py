@@ -122,6 +122,18 @@ def collect_rss(session, source, settings):
     return out
 
 
+LINK_RE = re.compile(r"https://[^\s<>\"')]+")
+
+
+def first_link(text, hosts):
+    for m in LINK_RE.finditer(text or ""):
+        link = m.group(0).rstrip(".,;")
+        host = link.split("/")[2].lower()
+        if any(host == h or host.endswith("." + h) for h in hosts):
+            return link
+    return ""
+
+
 def collect_ical(session, source, settings):
     body = fetch(session, source, settings, accept="text/calendar")
     try:
@@ -129,6 +141,8 @@ def collect_ical(session, source, settings):
     except ValueError as exc:
         raise SourceError("invalid iCalendar data") from exc
     require_confirmed = source.get("require_confirmed_status", False)
+    include = [k.lower() for k in source.get("include_keywords", [])]
+    exclude = [k.lower() for k in source.get("exclude_keywords", [])]
     out = []
     for comp in cal.walk("VEVENT"):
         status = str(comp.get("STATUS", "")).upper()
@@ -145,6 +159,14 @@ def collect_ical(session, source, settings):
         title = str(comp.get("SUMMARY", ""))
         desc = str(comp.get("DESCRIPTION", ""))
         loc = str(comp.get("LOCATION", "")) or None
+        haystack = f" {title} {re.sub(r'<[^>]+>', ' ', desc)} ".lower()
+        if include and not any(k in haystack for k in include):
+            continue
+        if any(k in haystack for k in exclude):
+            continue
+        url = str(comp.get("URL", "")).strip()
+        if not url and source.get("url_from_text"):
+            url = first_link(f"{desc} {loc or ''}", source.get("link_hosts", []))
         out.append({
             "title": title,
             "organizer": source.get("organizer") or source["name"],
@@ -152,7 +174,7 @@ def collect_ical(session, source, settings):
             "start": start,
             "end": end,
             "location": loc,
-            "url": str(comp.get("URL", "")),
+            "url": url,
             "status": status,
             "format": guess_format(title, loc or ""),
             "category": source.get("default_category"),

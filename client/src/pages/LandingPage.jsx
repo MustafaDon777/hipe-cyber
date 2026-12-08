@@ -6,6 +6,9 @@ import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
 import { badgeParts, formatWhen, loadEvents } from "../lib/events";
 import { daysLeft, formatDeadline, loadOpportunities } from "../lib/opportunities";
+import { cunyPrograms } from "../data/cunyPrograms";
+
+const CUNY_LEVELS = ["Associate", "Bachelor’s", "Master’s", "Certificate"];
 
 const FEATURES = [
     { to: "/events", icon: CalendarDays, title: "Events", text: "Conferences, webinars and workshops from trusted organizers, checked every day." },
@@ -43,6 +46,9 @@ function LandingPage() {
     const opps = useMemo(() => loadOpportunities(), []);
     const nextEvents = events.slice(0, 3);
     const deadlines = opps.filter((o) => o.deadline).slice(0, 3);
+    const cunyColleges = new Set(cunyPrograms.map((p) => p.college)).size;
+    const cunyPicks = CUNY_LEVELS.slice(0, 3).map((l) => cunyPrograms.find((p) => p.level === l)).filter(Boolean);
+    const nextCunyEvent = events.find((e) => e.tag === "CUNY");
 
     return (
         <>
@@ -153,6 +159,49 @@ function LandingPage() {
                         </div>
                     </section>
                 )}
+
+                <section className="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+                    <SectionHeader eyebrow="At CUNY" title="Cybersecurity programs across CUNY" to="/cuny" cta="Explore CUNY Cyber" />
+                    <div className="mt-8 grid gap-6 rounded-2xl border border-white/10 bg-[#0B1220] p-6 sm:p-8 lg:grid-cols-[1fr_1.5fr]">
+                        <div className="flex flex-col">
+                            <p className="font-Text text-lg text-[#D1D5DB]">
+                                {cunyPrograms.length} degrees and certificates at {cunyColleges} CUNY colleges, from two-year associate programs to master's degrees, plus transfer paths and paid internships.
+                            </p>
+                            <div className="mt-5 flex flex-wrap gap-2">
+                                {CUNY_LEVELS.map((l) => {
+                                    const n = cunyPrograms.filter((p) => p.level === l).length;
+                                    return n ? (
+                                        <span key={l} className="rounded-full bg-white/5 px-3 py-1.5 font-Text text-sm text-[#D1D5DB]">
+                                            {l} <span className="text-[#7DD3FC]">{n}</span>
+                                        </span>
+                                    ) : null;
+                                })}
+                            </div>
+                            {nextCunyEvent && (
+                                <a href={nextCunyEvent.url} target="_blank" rel="noopener noreferrer" className="mt-6 flex items-center gap-3 rounded-xl border border-white/10 p-4 transition hover:border-[#00A6FB]/60">
+                                    <CalendarDays size={20} className="shrink-0 text-[#00A6FB]" />
+                                    <span className="min-w-0">
+                                        <span className="block font-Text text-xs uppercase tracking-wider text-[#9CA3AF]">Next campus event</span>
+                                        <span className="block truncate font-SubHeading">{nextCunyEvent.title}</span>
+                                        <span className="block truncate font-Text text-sm text-[#9CA3AF]">{nextCunyEvent.organizer} · {formatWhen(nextCunyEvent)}</span>
+                                    </span>
+                                </a>
+                            )}
+                            <Link to="/cuny" className="mt-6 inline-flex w-fit items-center gap-2 rounded-full bg-[#00A6FB] px-6 py-2.5 font-SubHeading text-[#09090B] transition hover:bg-[#38BDF8] lg:mt-auto">
+                                See all CUNY programs <ArrowRight size={18} />
+                            </Link>
+                        </div>
+                        <div className="grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
+                            {cunyPicks.map((p) => (
+                                <a key={p.id} href={p.url} target="_blank" rel="noopener noreferrer" className="group flex flex-col gap-1 rounded-xl border border-white/10 bg-[#09090B] p-5 transition hover:border-[#00A6FB]/60">
+                                    <span className="inline-flex items-center gap-2 font-Text text-sm text-[#7DD3FC]"><GraduationCap size={16} />{p.level}</span>
+                                    <span className="font-SubHeading text-lg leading-snug">{p.name}</span>
+                                    <span className="font-Text text-sm text-[#9CA3AF]">{p.college}</span>
+                                </a>
+                            ))}
+                        </div>
+                    </div>
+                </section>
 
                 <section id="about" className="border-y border-white/10 bg-[#0B1220]">
                     <div className="mx-auto grid max-w-6xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">

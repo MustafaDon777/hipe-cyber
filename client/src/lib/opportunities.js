@@ -1,9 +1,11 @@
 import { opportunities } from "../data/opportunities";
 import usajobs from "../data/generatedOpportunities.json";
+import nycjobs from "../data/generatedNycJobs.json";
 import { isHttps } from "./events";
 
 export const STALE_AFTER_DAYS = 120;
 export const usajobsRetrievedOn = usajobs.retrieved_on || null;
+export const nycjobsRetrievedOn = nycjobs.retrieved_on || null;
 const DAY = 86400000;
 
 function endOfDayET(isoDate) {
@@ -22,8 +24,11 @@ export function formatDeadline(opp) {
 
 export function loadOpportunities(now = new Date()) {
     const seen = new Set();
-    return [...opportunities, ...(usajobs.items || [])]
-        .filter((o) => (seen.has(o.url) ? false : seen.add(o.url)))
+    return [...opportunities, ...(usajobs.items || []), ...(nycjobs.items || [])]
+        .filter((o) => {
+            const key = o.id || o.url;
+            return seen.has(key) ? false : seen.add(key);
+        })
         .filter((o) => o.title && o.organization && isHttps(o.url) && o.verified_on)
         .filter((o) => now - new Date(`${o.verified_on}T00:00:00Z`) <= STALE_AFTER_DAYS * DAY)
         .filter((o) => !o.deadline || endOfDayET(o.deadline) >= now)

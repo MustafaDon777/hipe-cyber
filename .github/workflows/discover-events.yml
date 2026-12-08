@@ -52,16 +52,22 @@ jobs:
           USAJOBS_EMAIL: ${{ secrets.USAJOBS_EMAIL }}
         run: python discover_opportunities.py
 
+      - name: Collect NYC government jobs
+        id: nycjobs
+        continue-on-error: true
+        run: python discover_nyc_jobs.py
+
       - name: Check generated files are valid JSON
         run: |
           python -c "import json; d=json.load(open('../client/src/data/generatedEvents.json')); assert d['schema_version']==1 and isinstance(d['events'], list); print(len(d['events']), 'events')"
           python -c "import json; d=json.load(open('../client/src/data/generatedNews.json')); assert d['schema_version']==1 and isinstance(d['items'], list); print(len(d['items']), 'headlines')"
           python -c "import json; d=json.load(open('../client/src/data/generatedOpportunities.json')); assert d['schema_version']==1 and isinstance(d['items'], list); print(len(d['items']), 'opportunities')"
+          python -c "import json; d=json.load(open('../client/src/data/generatedNycJobs.json')); assert d['schema_version']==1 and isinstance(d['items'], list); print(len(d['items']), 'NYC jobs')"
 
       - name: Commit if changed
         working-directory: .
         run: |
-          FILES="client/src/data/generatedEvents.json client/src/data/generatedNews.json client/src/data/generatedOpportunities.json"
+          FILES="client/src/data/generatedEvents.json client/src/data/generatedNews.json client/src/data/generatedOpportunities.json client/src/data/generatedNycJobs.json"
           git add $FILES
           if git diff --cached --quiet; then
             echo "No changes."
@@ -74,7 +80,7 @@ jobs:
           git push origin "HEAD:${GITHUB_REF_NAME}"
 
       - name: Report source failures
-        if: steps.events.outcome == 'failure' || steps.news.outcome == 'failure' || steps.jobs.outcome == 'failure'
+        if: steps.events.outcome == 'failure' || steps.news.outcome == 'failure' || steps.jobs.outcome == 'failure' || steps.nycjobs.outcome == 'failure'
         run: |
-          echo "::warning::events=${{ steps.events.outcome }} news=${{ steps.news.outcome }} jobs=${{ steps.jobs.outcome }}"
+          echo "::warning::events=${{ steps.events.outcome }} news=${{ steps.news.outcome }} jobs=${{ steps.jobs.outcome }} nycjobs=${{ steps.nycjobs.outcome }}"
           exit 1

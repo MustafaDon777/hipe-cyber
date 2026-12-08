@@ -141,6 +141,7 @@ def normalize(raw, source, now, window_days):
         "source_id": source["id"],
         "source_name": source["name"],
         "source_homepage": source.get("homepage"),
+        "tag": source.get("tag"),
     }
 
 

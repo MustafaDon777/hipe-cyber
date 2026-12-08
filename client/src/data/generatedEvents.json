@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at": "2026-12-02T06:46:21+00:00",
+  "generated_at": "2026-12-07T10:10:46+00:00",
   "sources": [
     {
       "id": "owasp-foundation",
@@ -12,27 +12,10 @@
       "id": "nist",
       "name": "NIST",
       "ok": true,
-      "events": 7
+      "events": 6
     }
   ],
   "events": [
-    {
-      "id": "48e5583e6b507332",
-      "title": "NICE Webinar - Breaking into Cyber: Gateway Roles and the Skills that Matter",
-      "organizer": "NIST",
-      "description": "Speakers: Patrick Edwards Data Analyst Opportunity@Work Kaylah Mackroy Program Manager San Diego Workforce Partnership Danielle Santos NICE Deputy Director and Lead for International Engagement NIST Synopsis: Upward mobility and economic opportunity",
-      "start": "2026-12-02T14:00:00-05:00",
-      "end": null,
-      "all_day": false,
-      "date_text": null,
-      "location": null,
-      "format": "Online",
-      "category": "Cybersecurity Workforce",
-      "url": "https://www.nist.gov/news-events/events/2026/12/nice-webinar-breaking-cyber-gateway-roles-and-skills-matter",
-      "source_id": "nist",
-      "source_name": "NIST",
-      "source_homepage": "https://www.nist.gov/news-events/events"
-    },
     {
       "id": "ffa05fd4b443c798",
       "title": "NIST CSF 2.0 Semiconductor Manufacturing Profile Kick-Off Webinar",

@@ -5,6 +5,7 @@ from datetime import datetime, timedelta, timezone
 from unittest import mock
 
 import collectors
+import discover_nyc_jobs as nyc
 from validation import Rejected, dedupe, normalize, safe_url
 
 NOW = datetime.now(timezone.utc)
@@ -182,6 +183,59 @@ class CollectorTests(unittest.TestCase):
         self.assertEqual([e["title"] for e in out], ["Blue Team Workshop"])
         self.assertEqual(out[0]["format"], "Online")
 
+    def test_ical_keyword_filter_and_tag(self):
+        src = dict(SOURCE, include_keywords=["cyber", "ctf"], exclude_keywords=["social security"], tag="CUNY")
+        body = f"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:test
+BEGIN:VEVENT
+UID:a
+SUMMARY:Cybersecurity Club CTF Night
+DTSTART:{(NOW + timedelta(days=5)).strftime('%Y%m%dT%H%M%SZ')}
+URL:https://example.org/ctf
+CLASS:PUBLIC
+END:VEVENT
+BEGIN:VEVENT
+UID:b
+SUMMARY:Chair Meditation
+DTSTART:{(NOW + timedelta(days=5)).strftime('%Y%m%dT%H%M%SZ')}
+URL:https://example.org/med
+END:VEVENT
+BEGIN:VEVENT
+UID:c
+SUMMARY:Social Security Benefits Workshop for Cyber Seniors
+DTSTART:{(NOW + timedelta(days=6)).strftime('%Y%m%dT%H%M%SZ')}
+URL:https://example.org/ss
+END:VEVENT
+END:VCALENDAR
+""".replace("\n", "\r\n").encode()
+        raws, out = self.run_collector(collectors.collect_ical, body, src)
+        self.assertEqual([e["title"] for e in out], ["Cybersecurity Club CTF Night"])
+        self.assertEqual(out[0]["tag"], "CUNY")
+
+    def test_ical_link_from_description(self):
+        src = dict(SOURCE, link_hosts=["luma.com"], url_from_text=True, tag="NYC")
+        start = (NOW + timedelta(days=5)).strftime('%Y%m%dT%H%M%SZ')
+        body = f"""BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:test
+BEGIN:VEVENT
+UID:a
+SUMMARY:AppSec Night
+DTSTART:{start}
+DESCRIPTION:Get up-to-date information at: https://luma.com/abc123\\n\\nHosted by OWASP NYC
+END:VEVENT
+BEGIN:VEVENT
+UID:b
+SUMMARY:No Link Here
+DTSTART:{start}
+DESCRIPTION:See https://evil.example.com/x
+END:VEVENT
+END:VCALENDAR
+""".replace("\n", "\r\n").encode()
+        raws, out = self.run_collector(collectors.collect_ical, body, src)
+        self.assertEqual([e["url"] for e in out], ["https://luma.com/abc123"])
+
     def test_owasp_yaml(self):
         raws, out = self.run_collector(collectors.collect_owasp_yaml, YAML, SOURCE)
         self.assertEqual(len(raws), 3)
@@ -293,3 +347,57 @@ class UsajobsTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class NycJobsTests(unittest.TestCase):
+    TODAY = NOW.date()
+
+    def row(self, **kw):
+        base = {
+            "job_id": "739778",
+            "agency": "OFFICE OF TECHNOLOGY & INNOVATION",
+            "posting_type": "External",
+            "business_title": "Cyber Security Intern",
+            "civil_service_title": "COLLEGE AIDE",
+            "job_category": "Technology, Data & Innovation",
+            "career_level": "Student",
+            "salary_range_from": "18.5",
+            "salary_range_to": "25",
+            "salary_frequency": "Hourly",
+            "work_location": "2 Metro Tech",
+            "job_description": "Support NYC Cyber Command analysts.",
+            "post_until": (self.TODAY + timedelta(days=20)).strftime("%d-%b-%Y").upper(),
+            "posting_date": (self.TODAY - timedelta(days=3)).isoformat() + "T00:00:00.000",
+        }
+        base.update(kw)
+        return base
+
+    def test_keeps_student_security_job(self):
+        o = nyc.normalize(self.row(), self.TODAY)
+        self.assertEqual(o["type"], "Internship")
+        self.assertEqual(o["id"], "nycjobs-739778")
+        self.assertEqual(o["pay"], "$18.50–$25.00 per hour")
+        self.assertTrue(o["url"].startswith("https://cityjobs.nyc.gov/"))
+        self.assertIn("739778", o["deadline_note"])
+        self.assertEqual(o["organization"], "Office of Technology & Innovation (City of New York)")
+
+    def test_entry_level_it_job_kept(self):
+        o = nyc.normalize(self.row(business_title="Computer Specialist (Help Desk)", civil_service_title="COMPUTER ASSOCIATE", career_level="Entry-Level"), self.TODAY)
+        self.assertEqual(o["type"], "Entry-level job")
+
+    def test_rejections(self):
+        cases = [
+            dict(posting_type="Internal"),
+            dict(career_level="Experienced (non-manager)"),
+            dict(business_title="Building Security Guard", civil_service_title="SPECIAL OFFICER", job_category="Public Safety"),
+            dict(post_until=(self.TODAY - timedelta(days=1)).isoformat()),
+            dict(post_until="", posting_date=(self.TODAY - timedelta(days=200)).isoformat()),
+            dict(job_id="abc"),
+        ]
+        for kw in cases:
+            with self.assertRaises(Rejected, msg=str(kw)):
+                nyc.normalize(self.row(**kw), self.TODAY)
+
+    def test_open_until_filled_recent(self):
+        o = nyc.normalize(self.row(post_until=None), self.TODAY)
+        self.assertIsNone(o["deadline"])

@@ -47,6 +47,7 @@ function TrackCard({ track, step, done, onToggle, onReset, open, onOpen }) {
                             <span className="shrink-0 font-Text text-sm text-[#9CA3AF]">{count}/{track.resources.length}</span>
                         </span>
                         <span className="mt-1 block font-Text text-[#9CA3AF]">{track.blurb}</span>
+                        <span className="mt-1 block font-Text text-sm text-[#7DD3FC]">Goal: {track.goal}</span>
                         <span className="mt-3 block"><ProgressBar value={pct} /></span>
                     </span>
                     <ChevronDown size={20} className={`shrink-0 text-[#7DD3FC] transition ${open ? "rotate-180" : ""}`} />
@@ -58,25 +59,32 @@ function TrackCard({ track, step, done, onToggle, onReset, open, onOpen }) {
                             {track.resources.map((r) => {
                                 const checked = !!done[r.id];
                                 return (
-                                    <li key={r.id} className="flex items-center gap-3 py-3">
+                                    <li key={r.id} className="flex items-start gap-3 py-4">
                                         <button
                                             onClick={() => onToggle(r.id)}
                                             aria-pressed={checked}
                                             aria-label={`${checked ? "Unmark" : "Mark"} ${r.title} as done`}
-                                            className="shrink-0 text-[#00A6FB]"
+                                            className="mt-0.5 shrink-0 text-[#00A6FB]"
                                         >
                                             {checked ? <CheckCircle2 size={22} /> : <Circle size={22} className="text-[#4B5563] hover:text-[#00A6FB]" />}
                                         </button>
-                                        <span className={`min-w-0 flex-1 font-Text ${checked ? "text-[#6B7280] line-through" : "text-[#D1D5DB]"}`}>{r.title}</span>
-                                        <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 font-Text text-sm text-[#7DD3FC] hover:text-[#F9F4F4]">
-                                            Open <ExternalLink size={14} />
-                                        </a>
+                                        <div className="min-w-0 flex-1">
+                                            <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                                                <span className={`font-SubHeading text-lg ${checked ? "text-[#6B7280] line-through" : "text-[#F9F4F4]"}`}>{r.title}</span>
+                                                <a href={r.url} target="_blank" rel="noopener noreferrer" className="inline-flex shrink-0 items-center gap-1 font-Text text-sm text-[#7DD3FC] hover:text-[#F9F4F4]">
+                                                    Open <ExternalLink size={14} />
+                                                </a>
+                                            </div>
+                                            <p className="font-Text text-sm text-[#9CA3AF]">{r.provider} · {r.kind}{r.time ? ` · ${r.time}` : ""}</p>
+                                            {!checked && <p className="mt-1 font-Text text-[#D1D5DB]">{r.why}</p>}
+                                            <span className={`mt-2 inline-block rounded-full px-2.5 py-0.5 font-Text text-xs ${r.cost.startsWith("Free") ? "bg-emerald-400/10 text-emerald-300" : "bg-amber-400/10 text-amber-300"}`}>{r.cost}</span>
+                                        </div>
                                     </li>
                                 );
                             })}
                         </ul>
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-3 font-Text text-sm">
-                            <Link to={track.learnPath} className="text-[#7DD3FC] hover:text-[#F9F4F4]">Read about these resources →</Link>
+                            <Link to={track.learnPath} className="text-[#7DD3FC] hover:text-[#F9F4F4]">See this track on the Learning Hub →</Link>
                             {count > 0 && (
                                 <button onClick={onReset} className="inline-flex items-center gap-1 text-[#9CA3AF] hover:text-[#F9F4F4]">
                                     <RotateCcw size={14} /> Reset this track

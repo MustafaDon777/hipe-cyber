@@ -1,242 +1,329 @@
+export const learningVerifiedOn = "2026-12-07";
+
 export const learningTracks = [
     {
-        "id": "it",
-        "name": "IT Fundamentals",
-        "blurb": "Computers, hardware, software and how they fit together.",
-        "learnPath": "/IT-Resources",
-        "resources": [
+        id: "it",
+        name: "IT Fundamentals",
+        blurb: "How computers, software and the internet actually work.",
+        goal: "Explain what’s inside a computer, how an operating system runs programs, and write simple code.",
+        learnPath: "/IT-Resources",
+        resources: [
             {
-                "id": "it-freecodecamp-computer-basics-for-absolute-beginner",
-                "title": "freeCodeCamp - Computer Basics for Absolute Beginners",
-                "url": "https://www.freecodecamp.org/news/computer-basics-beginners/"
+                id: "it-tryhackme-pre-security",
+                title: "Pre Security learning path",
+                provider: "TryHackMe",
+                kind: "Hands-on labs",
+                cost: "Free to join (some labs need a subscription)",
+                time: "About 19 hours",
+                why: "A beginner path with 31 hands-on labs covering computers, networking, the web and basic attacks. A great first stop.",
+                url: "https://tryhackme.com/path/outline/presecurity",
             },
             {
-                "id": "it-cisco-networking-academy-it-essentials",
-                "title": "Cisco Networking Academy - IT Essentials",
-                "url": "https://www.netacad.com/courses/it-essentials"
+                id: "it-freecodecamp-computer-basics",
+                title: "Computer Basics for Absolute Beginners",
+                provider: "freeCodeCamp",
+                kind: "Article",
+                cost: "Free",
+                time: null,
+                why: "Short, plain-English intro to hardware, software and how they fit together.",
+                url: "https://www.freecodecamp.org/news/computer-basics-beginners/",
             },
             {
-                "id": "it-harvard-cs50-introduction-to-computer-science-edx",
-                "title": "Harvard CS50 - Introduction to Computer Science (edX)",
-                "url": "https://www.edx.org/learn/computer-science/harvard-university-cs50-s-introduction-to-computer-science"
+                id: "it-messer-a-plus-core-1",
+                title: "CompTIA A+ Core 1 (220-1201) course",
+                provider: "Professor Messer",
+                kind: "Video course",
+                cost: "Free",
+                time: "About 10 hours",
+                why: "63 short videos on hardware, mobile devices, networking and troubleshooting. Lines up with the A+ certification.",
+                url: "https://www.professormesser.com/free-a-plus-training/220-1201/220-1201-video/220-1201-training-course/",
             },
             {
-                "id": "it-mit-opencourseware-introduction-to-computer-scienc",
-                "title": "MIT OpenCourseWare - Introduction to Computer Science",
-                "url": "https://ocw.mit.edu/courses/6-0001-introduction-to-computer-science-and-programming-in-python-fall-2016/"
+                id: "it-cisco-it-essentials",
+                title: "IT Essentials",
+                provider: "Cisco Networking Academy",
+                kind: "Course",
+                cost: "Free",
+                time: null,
+                why: "Covers computer hardware, operating systems and troubleshooting, with labs.",
+                url: "https://www.netacad.com/courses/it-essentials",
             },
             {
-                "id": "it-it-fundamentals-for-beginners",
-                "title": "IT Fundamentals for Beginners",
-                "url": "https://alison.com/course/it-fundamentals-for-beginners"
+                id: "it-cs50x",
+                title: "CS50x: Introduction to Computer Science",
+                provider: "Harvard University",
+                kind: "Course",
+                cost: "Free (certificate optional, paid)",
+                time: "Self-paced",
+                why: "The best-known intro to programming. Teaches C, Python, SQL and web basics, ending with your own project.",
+                url: "https://cs50.harvard.edu/x/",
             },
-            {
-                "id": "it-cybrary-it-and-cybersecurity-foundations-career-pa",
-                "title": "Cybrary - IT and Cybersecurity Foundations Career Path",
-                "url": "https://www.cybrary.it/career-path/foundations"
-            },
-            {
-                "id": "it-khan-academy-computer-science",
-                "title": "Khan Academy - Computer Science",
-                "url": "https://www.khanacademy.org/computing/computer-science"
-            },
-            {
-                "id": "it-udemy-it-tech-introduction-crash-course-for-beginn",
-                "title": "Udemy - IT & Tech Introduction Crash Course for Beginners",
-                "url": "https://www.udemy.com/course/it-tech-introduction-crash-course-for-beginner/"
-            }
-        ]
+        ],
     },
     {
-        "id": "network",
-        "name": "Networking",
-        "blurb": "How data moves: OSI model, TCP/IP, protocols and network setup.",
-        "learnPath": "/Network-Resources",
-        "resources": [
+        id: "network",
+        name: "Networking",
+        blurb: "How data moves between devices and across the internet.",
+        goal: "Explain IP addresses, ports, DNS and the OSI model, and read network traffic in Wireshark.",
+        learnPath: "/Network-Resources",
+        resources: [
             {
-                "id": "network-professor-messer-comptia-network-n10-009-course",
-                "title": "Professor Messer - CompTIA Network+ N10-009 Course",
-                "url": "https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/"
+                id: "network-practical-networking-packet-traveling",
+                title: "Packet Traveling series",
+                provider: "Practical Networking",
+                kind: "Reading",
+                cost: "Free",
+                time: null,
+                why: "Follows a packet from one computer to another through switches and routers. Makes the OSI model click.",
+                url: "https://www.practicalnetworking.net/series/packet-traveling/packet-traveling/",
             },
             {
-                "id": "network-cisco-networking-academy-networking-basics",
-                "title": "Cisco Networking Academy - Networking Basics",
-                "url": "https://www.netacad.com/courses/networking-basics"
+                id: "network-messer-network-plus",
+                title: "CompTIA Network+ (N10-009) course",
+                provider: "Professor Messer",
+                kind: "Video course",
+                cost: "Free",
+                time: null,
+                why: "Full video course covering everything on the Network+ exam, in short lessons.",
+                url: "https://www.professormesser.com/network-plus/n10-009/n10-009-video/n10-009-training-course/",
             },
             {
-                "id": "network-freecodecamp-computer-networking-course",
-                "title": "freeCodeCamp - Computer Networking Course",
-                "url": "https://www.freecodecamp.org/news/free-computer-networking-course/"
+                id: "network-cisco-networking-basics",
+                title: "Networking Basics",
+                provider: "Cisco Networking Academy",
+                kind: "Course",
+                cost: "Free",
+                time: null,
+                why: "Cisco’s beginner networking course, with practice in their Packet Tracer simulator.",
+                url: "https://www.netacad.com/courses/networking-basics",
             },
             {
-                "id": "network-tryhackme-intro-to-networking",
-                "title": "TryHackMe - Intro to Networking",
-                "url": "https://tryhackme.com/room/introtonetworking"
+                id: "network-freecodecamp-networking",
+                title: "Computer Networking Course",
+                provider: "freeCodeCamp",
+                kind: "Video course",
+                cost: "Free",
+                time: null,
+                why: "One long video course if you prefer to learn in a single sitting.",
+                url: "https://www.freecodecamp.org/news/free-computer-networking-course/",
             },
             {
-                "id": "network-sans-cyber-aces-networking-module",
-                "title": "SANS Cyber Aces - Networking Module",
-                "url": "https://www.sans.org/cyberaces"
+                id: "network-tryhackme-intro-networking",
+                title: "Intro to Networking",
+                provider: "TryHackMe",
+                kind: "Hands-on lab",
+                cost: "Free to join (some labs need a subscription)",
+                time: null,
+                why: "Practice the concepts in a browser-based lab.",
+                url: "https://tryhackme.com/room/introtonetworking",
             },
             {
-                "id": "network-w3schools-cybersecurity-networking-basics",
-                "title": "W3Schools - Cybersecurity Networking Basics",
-                "url": "https://www.w3schools.com/cybersecurity/cybersecurity_networking.php"
+                id: "network-wireshark-guide",
+                title: "Wireshark User’s Guide",
+                provider: "Wireshark",
+                kind: "Documentation",
+                cost: "Free",
+                time: null,
+                why: "The official guide to Wireshark, the tool security analysts use to look inside network traffic.",
+                url: "https://www.wireshark.org/docs/wsug_html_chunked/",
             },
-            {
-                "id": "network-cisco-networking-essentials",
-                "title": "Cisco Networking Essentials",
-                "url": "https://www.coursera.org/learn/cybersecurity-roles-processes-operating-system-security"
-            },
-            {
-                "id": "network-ibm-cybersecurity-roles-processes-operating-system",
-                "title": "IBM - Cybersecurity Roles, Processes & Operating System Security (Coursera)",
-                "url": "https://www.netacad.com/courses/networking-essentials"
-            }
-        ]
+        ],
     },
     {
-        "id": "os",
-        "name": "Operating Systems",
-        "blurb": "Linux command line and Windows fundamentals.",
-        "learnPath": "/OS-Resources",
-        "resources": [
+        id: "os",
+        name: "Operating Systems",
+        blurb: "Linux and Windows, the systems you’ll defend every day.",
+        goal: "Get around the Linux command line comfortably and understand how Windows handles users and permissions.",
+        learnPath: "/OS-Resources",
+        resources: [
             {
-                "id": "os-ryan-s-tutorials-linux-tutorial",
-                "title": "Ryan's Tutorials - Linux Tutorial",
-                "url": "https://ryanstutorials.net/linuxtutorial/"
+                id: "os-tryhackme-linux-fundamentals-1",
+                title: "Linux Fundamentals Part 1",
+                provider: "TryHackMe",
+                kind: "Hands-on lab",
+                cost: "Free to join (some labs need a subscription)",
+                time: "About 15 minutes",
+                why: "Your first commands in a real Linux terminal: ls, cd, cat, find and grep.",
+                url: "https://tryhackme.com/room/linuxfundamentalspart1",
             },
             {
-                "id": "os-freecodecamp-linux-for-hackers",
-                "title": "freeCodeCamp - Linux for Hackers",
-                "url": "https://www.freecodecamp.org/news/linux-basics/"
+                id: "os-linux-command-line-book",
+                title: "The Linux Command Line (book)",
+                provider: "William Shotts",
+                kind: "Book",
+                cost: "Free PDF",
+                time: null,
+                why: "A complete, beginner-friendly book on the command line and shell scripting. Free to download.",
+                url: "https://linuxcommand.org/tlcl.php",
             },
             {
-                "id": "os-tcm-security-linux-100-fundamentals",
-                "title": "TCM Security - Linux 100: Fundamentals",
-                "url": "https://academy.tcm-sec.com/p/linux-fundamentals"
+                id: "os-ryans-linux-tutorial",
+                title: "Linux Tutorial",
+                provider: "Ryan’s Tutorials",
+                kind: "Reading",
+                cost: "Free",
+                time: null,
+                why: "Short, clear lessons if you want something lighter than a full book.",
+                url: "https://ryanstutorials.net/linuxtutorial/",
             },
             {
-                "id": "os-overthewire-bandit",
-                "title": "OverTheWire Bandit",
-                "url": "https://overthewire.org/wargames/bandit/"
+                id: "os-overthewire-bandit",
+                title: "Bandit wargame",
+                provider: "OverTheWire",
+                kind: "Practice game",
+                cost: "Free",
+                time: "Self-paced",
+                why: "Solve puzzles level by level using only Linux commands. Many people’s favorite way to learn Linux.",
+                url: "https://overthewire.org/wargames/bandit/",
             },
             {
-                "id": "os-ibm-cybersecurity-roles-processes-operating-system",
-                "title": "IBM - Cybersecurity Roles, Processes & Operating System Security (Coursera)",
-                "url": "https://www.coursera.org/learn/cybersecurity-roles-processes-operating-system-security"
+                id: "os-tryhackme-windows-fundamentals-1",
+                title: "Windows Fundamentals 1",
+                provider: "TryHackMe",
+                kind: "Hands-on lab",
+                cost: "Free to join (some labs need a subscription)",
+                time: null,
+                why: "Learn the Windows file system, user accounts and built-in tools.",
+                url: "https://tryhackme.com/room/windowsfundamentals1xbx",
             },
             {
-                "id": "os-microsoft-learn-windows",
-                "title": "Microsoft Learn - Windows",
-                "url": "https://learn.microsoft.com/en-us/windows/security/"
+                id: "os-microsoft-windows-security",
+                title: "Windows security documentation",
+                provider: "Microsoft Learn",
+                kind: "Documentation",
+                cost: "Free",
+                time: null,
+                why: "Microsoft’s own reference on how Windows security features work. Good to look things up as you go.",
+                url: "https://learn.microsoft.com/en-us/windows/security/",
             },
-            {
-                "id": "os-tryhackme-windows-fundamentals-1",
-                "title": "TryHackMe - Windows Fundamentals 1",
-                "url": "https://tryhackme.com/room/windowsfundamentals1xbx"
-            },
-            {
-                "id": "os-microsoft-security-101",
-                "title": "Microsoft Security-101",
-                "url": "https://github.com/microsoft/Security-101"
-            }
-        ]
+        ],
     },
     {
-        "id": "security",
-        "name": "Security Fundamentals",
-        "blurb": "Core security concepts, frameworks and hands-on practice.",
-        "learnPath": "/Security-Resources",
-        "resources": [
+        id: "security",
+        name: "Security Fundamentals",
+        blurb: "How attacks work and how to defend against them.",
+        goal: "Explain common attacks and defenses, and be ready to start studying for Security+.",
+        learnPath: "/Security-Resources",
+        resources: [
             {
-                "id": "security-cybrary-introduction-to-it-and-cybersecurity",
-                "title": "Cybrary - Introduction to IT and Cybersecurity",
-                "url": "https://www.cybrary.it/course/introduction-to-it-and-cybersecurity"
+                id: "security-cisco-intro-cybersecurity",
+                title: "Introduction to Cybersecurity",
+                provider: "Cisco Networking Academy",
+                kind: "Course",
+                cost: "Free",
+                time: null,
+                why: "A gentle start: protecting yourself online and the main security challenges companies face.",
+                url: "https://www.netacad.com/courses/introduction-to-cybersecurity",
             },
             {
-                "id": "security-nist-cybersecurity-framework-csf-foundation",
-                "title": "NIST Cybersecurity Framework (CSF) Foundation",
-                "url": "https://alison.com/course/nist-cyber-security-framework-csf-foundation"
+                id: "security-cs50-cybersecurity",
+                title: "CS50’s Introduction to Cybersecurity",
+                provider: "Harvard University",
+                kind: "Course",
+                cost: "Free (certificate optional, paid)",
+                time: "5 weeks + final project",
+                why: "Securing accounts, data, systems and software, and protecting privacy. No coding background needed.",
+                url: "https://cs50.harvard.edu/cybersecurity/",
             },
             {
-                "id": "security-microsoft-learn-describe-the-concepts-of-cybersecu",
-                "title": "Microsoft Learn - Describe the Concepts of Cybersecurity",
-                "url": "https://learn.microsoft.com/en-us/training/paths/describe-basic-concepts-of-cybersecurity/"
+                id: "security-microsoft-security-101",
+                title: "Security-101",
+                provider: "Microsoft",
+                kind: "Course (GitHub)",
+                cost: "Free",
+                time: null,
+                why: "Short lessons on core security ideas like the CIA triad, identity and zero trust.",
+                url: "https://github.com/microsoft/Security-101",
             },
             {
-                "id": "security-tryhackme-pre-security-learning-path",
-                "title": "TryHackMe - Pre-Security Learning Path",
-                "url": "https://tryhackme.com/path/outline/presecurity"
+                id: "security-messer-security-plus",
+                title: "CompTIA Security+ (SY0-701) course",
+                provider: "Professor Messer",
+                kind: "Video course",
+                cost: "Free",
+                time: "121 videos",
+                why: "The most popular free prep for Security+, the certification most entry-level security jobs ask for.",
+                url: "https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/sy0-701-comptia-security-plus-course/",
             },
             {
-                "id": "security-rit-cybersecurity-fundamentals-edx",
-                "title": "RIT - Cybersecurity Fundamentals (edX)",
-                "url": "https://www.edx.org/learn/cybersecurity/rochester-institute-of-technology-cybersecurity-fundamentals"
+                id: "security-picoctf",
+                title: "picoCTF",
+                provider: "Carnegie Mellon University",
+                kind: "Practice challenges",
+                cost: "Free",
+                time: "Self-paced",
+                why: "Beginner-friendly capture-the-flag challenges to practice what you’ve learned.",
+                url: "https://picoctf.org/",
             },
             {
-                "id": "security-hack-the-box-academy-cyber-security-fundamentals",
-                "title": "Hack The Box Academy - Cyber Security Fundamentals",
-                "url": "https://academy.hackthebox.com/path/preview/cyber-security-fundamentals"
+                id: "security-nist-csf",
+                title: "NIST Cybersecurity Framework",
+                provider: "NIST",
+                kind: "Reference",
+                cost: "Free",
+                time: null,
+                why: "The framework most organizations use to organize their security. Worth knowing for interviews.",
+                url: "https://www.nist.gov/cyberframework",
             },
-            {
-                "id": "security-w3schools-cybersecurity-tutorial",
-                "title": "W3Schools - Cybersecurity Tutorial",
-                "url": "https://www.w3schools.com/cybersecurity/"
-            },
-            {
-                "id": "security-nist-cybersecurity-framework",
-                "title": "NIST - Cybersecurity Framework",
-                "url": "https://www.nist.gov/cyberframework"
-            }
-        ]
+        ],
     },
     {
-        "id": "cloud",
-        "name": "Cloud Security",
-        "blurb": "Cloud platforms and how to secure them.",
-        "learnPath": "/Cloud-Resources",
-        "resources": [
+        id: "cloud",
+        name: "Cloud Security",
+        blurb: "How cloud platforms work and how to secure them.",
+        goal: "Explain the shared responsibility model and the basic security tools in AWS and Azure.",
+        learnPath: "/Cloud-Resources",
+        resources: [
             {
-                "id": "cloud-freecodecamp-google-cloud-cybersecurity",
-                "title": "freeCodeCamp - Google Cloud Cybersecurity",
-                "url": "https://www.freecodecamp.org/news/beginners-guide-to-cloud-cybersecurity/"
+                id: "cloud-aws-cloud-practitioner",
+                title: "AWS Cloud Practitioner Essentials",
+                provider: "AWS Skill Builder",
+                kind: "Course",
+                cost: "Free with an account",
+                time: null,
+                why: "AWS’s own intro to the cloud. Lines up with the Cloud Practitioner certification.",
+                url: "https://explore.skillbuilder.aws/learn/course/external/view/elearning/134/aws-cloud-practitioner-essentials",
             },
             {
-                "id": "cloud-aws-skill-builder-aws-cloud-practitioner-essential",
-                "title": "AWS Skill Builder - AWS Cloud Practitioner Essentials",
-                "url": "https://explore.skillbuilder.aws/learn/course/external/view/elearning/134/aws-cloud-practitioner-essentials"
+                id: "cloud-azure-cloud-concepts",
+                title: "Azure Fundamentals: Describe cloud concepts",
+                provider: "Microsoft Learn",
+                kind: "Learning path",
+                cost: "Free",
+                time: null,
+                why: "Microsoft’s version of the cloud basics, so you see how two major platforms compare.",
+                url: "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/",
             },
             {
-                "id": "cloud-hack-the-box-academy-cloud-security-training",
-                "title": "Hack The Box Academy - Cloud Security Training",
-                "url": "https://academy.hackthebox.com/"
+                id: "cloud-aws-security-fundamentals",
+                title: "AWS Security Fundamentals",
+                provider: "AWS (on FutureLearn)",
+                kind: "Course",
+                cost: "Free",
+                time: "About 2 hours",
+                why: "Access control, encryption, network security and logging in AWS.",
+                url: "https://www.futurelearn.com/courses/aws-security-fundamentals",
             },
             {
-                "id": "cloud-microsoft-learn-azure-fundamentals-describe-cloud-",
-                "title": "Microsoft Learn - Azure Fundamentals: Describe Cloud Concepts",
-                "url": "https://learn.microsoft.com/en-us/training/paths/microsoft-azure-fundamentals-describe-cloud-concepts/"
+                id: "cloud-microsoft-sc-900",
+                title: "Security, Compliance, and Identity Fundamentals (SC-900)",
+                provider: "Microsoft Learn",
+                kind: "Course",
+                cost: "Free to study (exam is paid)",
+                time: null,
+                why: "Beginner course on identity, security and compliance in Microsoft’s cloud.",
+                url: "https://learn.microsoft.com/en-us/training/courses/sc-900t00",
             },
             {
-                "id": "cloud-google-cloud-skills-boost-getting-started-with-goo",
-                "title": "Google Cloud Skills Boost - Getting Started with Google Cloud",
-                "url": "https://www.cloudskillsboost.google/paths/8"
+                id: "cloud-tryhackme-intro-cloud-security",
+                title: "Intro to Cloud Security",
+                provider: "TryHackMe",
+                kind: "Hands-on lab",
+                cost: "Free to join (some labs need a subscription)",
+                time: null,
+                why: "Practice the basic ideas of securing cloud environments in a lab.",
+                url: "https://tryhackme.com/room/introductiontocloudsecurityc6",
             },
-            {
-                "id": "cloud-tryhackme-intro-to-cloud-security",
-                "title": "TryHackMe - Intro to Cloud Security",
-                "url": "https://tryhackme.com/room/introductiontocloudsecurityc6"
-            },
-            {
-                "id": "cloud-great-learning-cloud-security-fundamentals",
-                "title": "Great Learning - Cloud Security Fundamentals",
-                "url": "https://www.mygreatlearning.com/academy/learn-for-free/courses/introduction-to-cloud-security"
-            },
-            {
-                "id": "cloud-simplilearn-introduction-to-cloud-security",
-                "title": "Simplilearn - Introduction to Cloud Security",
-                "url": "https://www.simplilearn.com/learn-cloud-security-basics-skillup"
-            }
-        ]
-    }
+        ],
+    },
 ];

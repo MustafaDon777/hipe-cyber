@@ -1,531 +1,471 @@
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { useUser } from "@clerk/clerk-react";
+import { AlertTriangle, ArrowDown, Hash, Loader2, Search, Send, Trash2, X } from "lucide-react";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
-import ForumAccordian from "../components/ForumAccordian";
-import { Link, useNavigate } from 'react-router-dom';
-import { useClerk } from '@clerk/clerk-react';
-import { useUser } from "@clerk/clerk-react";
-import SlideInText from "../components/SlideInText";
 import { supabase } from "../lib/supabase";
-import { useState, useEffect, useRef } from "react";
-import { Hash, Loader2, Trash2, Shield, AlertTriangle } from 'lucide-react';
+import { useCurrentUserData } from "../hooks/useCurrentUserData";
 
+const PAGE_SIZE = 50;
+const MAX_LENGTH = 1000;
+const GROUP_WINDOW_MS = 5 * 60 * 1000;
+const MESSAGE_SELECT = "*, user_preferences:user_id ( user_role )";
+const HIDDEN_CHANNELS = new Set(["daily-cybersecurity-event"]);
+const HIDDEN_USERS = new Set(["system-bot"]);
+
+const ROLE_STYLE = {
+    admin: "text-red-300",
+    moderator: "text-purple-300",
+};
+
+const visible = (m) => m && !HIDDEN_USERS.has(m.user_id);
+
+function timeOf(ts) {
+    return new Date(ts).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+}
+
+function dayLabel(ts) {
+    const d = new Date(ts);
+    const today = new Date();
+    const yesterday = new Date();
+    yesterday.setDate(today.getDate() - 1);
+    if (d.toDateString() === today.toDateString()) return "Today";
+    if (d.toDateString() === yesterday.toDateString()) return "Yesterday";
+    return d.toLocaleDateString("en-US", {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+        year: d.getFullYear() !== today.getFullYear() ? "numeric" : undefined,
+    });
+}
 
 function ForumPage() {
-    const { signOut, isSignedIn } = useClerk();
-    const navigate = useNavigate();
     const { user, isLoaded } = useUser();
+    const { currentUserData, isModerator, isMuted } = useCurrentUserData();
+    const isBanned = !!currentUserData?.is_banned;
+
     const [channels, setChannels] = useState([]);
+    const [channelsLoading, setChannelsLoading] = useState(true);
+    const [channelsError, setChannelsError] = useState(false);
     const [activeChannelId, setActiveChannelId] = useState(null);
     const [messages, setMessages] = useState([]);
-    const [newMessage, setNewMessage] = useState('');
     const [loading, setLoading] = useState(false);
+    const [loadingOlder, setLoadingOlder] = useState(false);
+    const [hasMore, setHasMore] = useState(false);
+    const [draft, setDraft] = useState("");
     const [sending, setSending] = useState(false);
-    const [hasMoreMessages, setHasMoreMessages] = useState(true);
-    const [offset, setOffset] = useState(0);
-    const [deletingMessageId, setDeletingMessageId] = useState(null);
-    
-    const [userRole, setUserRole] = useState('user');
-    const [currentUserData, setCurrentUserData] = useState(null);
+    const [error, setError] = useState(null);
+    const [confirmDeleteId, setConfirmDeleteId] = useState(null);
+    const [deletingId, setDeletingId] = useState(null);
+    const [query, setQuery] = useState("");
+    const [showJump, setShowJump] = useState(false);
+    const [newBelow, setNewBelow] = useState(0);
 
-    const messagesEndRef = useRef(null);
-    const messageListRef = useRef(null);
-    const subscriptionRef = useRef(null);
+    const listRef = useRef(null);
+    const inputRef = useRef(null);
+    const scrollMode = useRef("bottom");
+    const prevHeight = useRef(0);
+    const requestId = useRef(0);
+    const userIdRef = useRef(null);
+    userIdRef.current = user?.id;
 
-    useEffect(() => {
-        const fetchUserRole = async () => {
-            if (!isLoaded || !user) return;
-
-            const { data, error } = await supabase
-                .from('user_preferences')
-                .select('user_role, is_banned, is_muted, muted_until')
-                .eq('clerk_user_id', user.id)
-                .single();
-
-            if (data) {
-                setUserRole(data.user_role || 'user');
-                setCurrentUserData(data);
-            }
-        };
-
-        fetchUserRole();
-    }, [user, isLoaded]);
-
-    const isModerator = userRole === 'moderator' || userRole === 'admin';
-    const isAdmin = userRole === 'admin';
-
-    const isMuted = currentUserData?.is_muted && 
-        currentUserData?.muted_until && 
-        new Date(currentUserData.muted_until) > new Date();
-
-    const handleSignOut = async () => {
-        try {
-            await signOut();
-            navigate('/');
-        } catch (error) {
-            console.error('Error signing out:', error);
-        }
-    };
-
-    const scrollToBottom = () => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    };
+    const activeChannel = channels.find((c) => c.id === activeChannelId);
 
     useEffect(() => {
-        const fetchChannels = async () => {
-            const { data, error } = await supabase
-                .from('channels')
-                .select('*')
-                .order('display_order', { ascending: true });
-
-            if (error) {
-                console.error('Error fetching channels:', error);
+        (async () => {
+            const { data, error: err } = await supabase.from("channels").select("*").order("display_order", { ascending: true });
+            setChannelsLoading(false);
+            if (err) {
+                setChannelsError(true);
                 return;
             }
-
-            setChannels(data);
-
-            if (data && data.length > 0) {
-                setActiveChannelId(data[0].id);
-            }
-        };
-
-        fetchChannels();
+            const list = (data || []).filter((c) => !HIDDEN_CHANNELS.has(c.id));
+            setChannels(list);
+            const fromUrl = new URLSearchParams(window.location.search).get("channel");
+            const start = list.find((c) => c.id === fromUrl) || list[0];
+            if (start) setActiveChannelId(start.id);
+        })();
     }, []);
 
-    const fetchMessages = async (channelId, loadMore = false) => {
-        setLoading(true);
-
-        const currentOffset = loadMore ? offset : 0;
-        const limit = 50;
-
-        const { data, error } = await supabase
-            .from('messages')
-            .select(`
-                *,
-                user_preferences:user_id (
-                    user_role
-                )
-            `)
-            .eq('channel_id', channelId)
-            .order('created_at', { ascending: false })
-            .range(currentOffset, currentOffset + limit - 1);
-
-        if (error) {
-            console.error('Error fetching messages:', error);
-            setLoading(false);
-            return;
-        }
-
-        const reversedData = data.reverse();
-
-        if (loadMore) {
-            setMessages(prev => [...reversedData, ...prev]);
-        } else {
-            setMessages(reversedData);
-        }
-
-        setHasMoreMessages(data.length === limit);
-
-        if (loadMore) {
-            setOffset(prev => prev + limit);
-        } else {
-            setOffset(limit);
-        }
-
-        setLoading(false);
+    const selectChannel = (id) => {
+        setActiveChannelId(id);
+        setQuery("");
+        const url = new URL(window.location.href);
+        url.searchParams.set("channel", id);
+        window.history.replaceState(null, "", url);
     };
 
-    const setupSubscription = (channelId) => {
-        if (subscriptionRef.current) {
-            subscriptionRef.current.unsubscribe();
-        }
-
-        const subscription = supabase
-            .channel(`channel:${channelId}`)
-            .on(
-                'postgres_changes',
-                {
-                    event: 'INSERT',
-                    schema: 'public',
-                    table: 'messages',
-                    filter: `channel_id=eq.${channelId}`,
-                },
-                async (payload) => {
-                    const { data, error } = await supabase
-                        .from('messages')
-                        .select(`
-                            *,
-                            user_preferences:user_id(
-                                user_role
-                            )
-                        `)
-                        .eq('id', payload.new.id)
-                        .single();
-
-                    if (!error && data) {
-                        setMessages(prev => [...prev, data]);
-
-                        setTimeout(() => {
-                            if (messageListRef.current) {
-                                const { scrollTop, scrollHeight, clientHeight } = messageListRef.current;
-                                const isNearBottom = scrollHeight - scrollTop - clientHeight < 200;
-
-                                if (isNearBottom) {
-                                    scrollToBottom();
-                                }
-                            }
-                        }, 100);
-                    }
-                }
-            )
-            .on(
-                'postgres_changes',
-                {
-                    event: 'DELETE',
-                    schema: 'public',
-                    table: 'messages',
-                    filter: `channel_id=eq.${channelId}`,
-                },
-                (payload) => {
-                    setMessages(prev => prev.filter(msg => msg.id !== payload.old.id));
-                }
-            )
-            .subscribe();
-
-        subscriptionRef.current = subscription;
-    };
+    const fetchPage = useCallback(async (channelId, before) => {
+        let q = supabase
+            .from("messages")
+            .select(MESSAGE_SELECT)
+            .eq("channel_id", channelId)
+            .order("created_at", { ascending: false })
+            .limit(PAGE_SIZE);
+        if (before) q = q.lt("created_at", before);
+        return q;
+    }, []);
 
     useEffect(() => {
         if (!activeChannelId) return;
+        const id = ++requestId.current;
+        setMessages([]);
+        setError(null);
+        setConfirmDeleteId(null);
+        setNewBelow(0);
+        setShowJump(false);
+        setLoading(true);
 
-        fetchMessages(activeChannelId);
-        setupSubscription(activeChannelId);
-        setTimeout(scrollToBottom, 300);
-
-        return () => {
-            if (subscriptionRef.current) {
-                subscriptionRef.current.unsubscribe();
-            }
-        };
-    }, [activeChannelId]);
-
-    const handleSendMessage = async () => {
-        if (!newMessage.trim() || !user || !activeChannelId || sending) return;
-
-        if (currentUserData?.is_banned) {
-            alert('You are banned and cannot send messages.');
-            return;
-        }
-
-        if (isMuted) {
-            const muteExpiry = new Date(currentUserData.muted_until).toLocaleString();
-            alert(`You are muted until ${muteExpiry}`);
-            return;
-        }
-
-        setSending(true);
-
-        const { error } = await supabase
-            .from('messages')
-            .insert({
-                channel_id: activeChannelId,
-                user_id: user.id,
-                user_name: user.fullName || user.username || 'Anonymous',
-                content: newMessage.trim(),
-            });
-
-        if (error) {
-            console.error('Error sending message:', error);
-            alert('Failed to send message. Please try again.');
-            setSending(false);
-            return;
-        }
-
-        setNewMessage('');
-        setSending(false);
-    };
-
-    const handleDeleteMessage = async (messageId, messageUserId) => {
-        if (!user || deletingMessageId) return;
-
-        const isOwnMessage = messageUserId === user.id;
-        const canDelete = isOwnMessage || isModerator;
-
-        if (!canDelete) {
-            alert('You do not have permission to delete this message.');
-            return;
-        }
-
-        const confirmDelete = window.confirm(
-            isModerator && !isOwnMessage
-                ? 'Delete this message as a moderator?'
-                : 'Are you sure you want to delete this message?'
-        );
-        
-        if (!confirmDelete) return;
-
-        setDeletingMessageId(messageId);
-
-        try {
-            const { error } = await supabase
-                .from('messages')
-                .delete()
-                .eq('id', messageId);
-
-            if (error) {
-                console.error('Error deleting message:', error);
-                alert('Failed to delete message. Please try again.');
-                setDeletingMessageId(null);
+        (async () => {
+            const { data, error: err } = await fetchPage(activeChannelId);
+            if (id !== requestId.current) return;
+            setLoading(false);
+            if (err) {
+                setError("Couldn't load messages. Refresh to try again.");
                 return;
             }
+            scrollMode.current = "bottom";
+            setMessages([...(data || [])].reverse().filter(visible));
+            setHasMore((data || []).length === PAGE_SIZE);
+        })();
 
-            if (isModerator && !isOwnMessage) {
-                await supabase.from('moderation_actions').insert({
-                    moderator_clerk_id: user.id,
-                    target_clerk_id: messageUserId,
-                    action_type: 'delete_message',
-                    reason: 'Message deleted by moderator',
-                    metadata: { message_id: messageId }
-                });
-            }
+        const sub = supabase
+            .channel(`channel:${activeChannelId}`)
+            .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages", filter: `channel_id=eq.${activeChannelId}` }, async (payload) => {
+                if (HIDDEN_USERS.has(payload.new?.user_id)) return;
+                const { data } = await supabase.from("messages").select(MESSAGE_SELECT).eq("id", payload.new.id).single();
+                if (!visible(data) || id !== requestId.current) return;
+                const el = listRef.current;
+                const nearBottom = !el || el.scrollHeight - el.scrollTop - el.clientHeight < 200;
+                const mine = data.user_id === userIdRef.current;
+                scrollMode.current = nearBottom || mine ? "bottom" : "none";
+                if (!nearBottom && !mine) setNewBelow((n) => n + 1);
+                setMessages((prev) => (prev.some((m) => m.id === data.id) ? prev : [...prev, data]));
+            })
+            .on("postgres_changes", { event: "DELETE", schema: "public", table: "messages", filter: `channel_id=eq.${activeChannelId}` }, (payload) => {
+                scrollMode.current = "none";
+                setMessages((prev) => prev.filter((m) => m.id !== payload.old.id));
+            })
+            .subscribe();
 
-            setMessages(prev => prev.filter(msg => msg.id !== messageId));
-            setDeletingMessageId(null);
-        } catch (error) {
-            console.error('Error deleting message:', error);
-            alert('Failed to delete message. Please try again.');
-            setDeletingMessageId(null);
+        return () => {
+            sub.unsubscribe();
+        };
+    }, [activeChannelId, fetchPage]);
+
+    useLayoutEffect(() => {
+        const el = listRef.current;
+        if (!el) return;
+        if (scrollMode.current === "bottom") {
+            el.scrollTop = el.scrollHeight;
+        } else if (scrollMode.current === "keep") {
+            el.scrollTop = el.scrollHeight - prevHeight.current;
         }
+        scrollMode.current = "none";
+    }, [messages]);
+
+    const onScroll = () => {
+        const el = listRef.current;
+        if (!el) return;
+        const away = el.scrollHeight - el.scrollTop - el.clientHeight > 300;
+        setShowJump(away);
+        if (!away) setNewBelow(0);
     };
 
-    const handleKeyDown = (e) => {
-        if (e.key === 'Enter' && !e.shiftKey) {
+    const jumpToLatest = () => {
+        const el = listRef.current;
+        if (el) el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+        setNewBelow(0);
+    };
+
+    const loadOlder = async () => {
+        if (loadingOlder || !hasMore || !messages.length) return;
+        setLoadingOlder(true);
+        const id = requestId.current;
+        const { data, error: err } = await fetchPage(activeChannelId, messages[0].created_at);
+        setLoadingOlder(false);
+        if (id !== requestId.current) return;
+        if (err) {
+            setError("Couldn't load older messages.");
+            return;
+        }
+        prevHeight.current = listRef.current?.scrollHeight || 0;
+        scrollMode.current = "keep";
+        setMessages((prev) => {
+            const seen = new Set(prev.map((m) => m.id));
+            return [...[...(data || [])].reverse().filter((m) => visible(m) && !seen.has(m.id)), ...prev];
+        });
+        setHasMore((data || []).length === PAGE_SIZE);
+    };
+
+    const send = async () => {
+        const content = draft.trim();
+        if (!content || !user || !activeChannelId || sending || isBanned || isMuted) return;
+        setSending(true);
+        setError(null);
+        const { error: err } = await supabase.from("messages").insert({
+            channel_id: activeChannelId,
+            user_id: user.id,
+            user_name: user.fullName || user.username || "Anonymous",
+            content: content.slice(0, MAX_LENGTH),
+        });
+        setSending(false);
+        if (err) {
+            setError("Your message didn't send. Try again.");
+            return;
+        }
+        setDraft("");
+        inputRef.current?.focus();
+    };
+
+    const deleteMessage = async (message) => {
+        const own = message.user_id === user?.id;
+        if (!own && !isModerator) return;
+        setDeletingId(message.id);
+        setError(null);
+        const { error: err } = await supabase.from("messages").delete().eq("id", message.id);
+        if (err) {
+            setDeletingId(null);
+            setError("Couldn't delete that message. Try again.");
+            return;
+        }
+        if (!own) {
+            await supabase.from("moderation_actions").insert({
+                moderator_clerk_id: user.id,
+                target_clerk_id: message.user_id,
+                action_type: "delete_message",
+                reason: "Message deleted by moderator",
+                metadata: { message_id: message.id },
+            });
+        }
+        scrollMode.current = "none";
+        setMessages((prev) => prev.filter((m) => m.id !== message.id));
+        setDeletingId(null);
+        setConfirmDeleteId(null);
+    };
+
+    const onKeyDown = (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
             e.preventDefault();
-            handleSendMessage();
+            send();
         }
     };
 
-    const handleLoadMore = () => {
-        if (!loading && hasMoreMessages) {
-            fetchMessages(activeChannelId, true);
-        }
-    };
+    const shown = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        const list = q ? messages.filter((m) => `${m.content} ${m.user_name}`.toLowerCase().includes(q)) : messages;
+        return list.map((m, i) => {
+            const prev = list[i - 1];
+            const newDay = !prev || new Date(prev.created_at).toDateString() !== new Date(m.created_at).toDateString();
+            const grouped = !newDay && prev && prev.user_id === m.user_id && new Date(m.created_at) - new Date(prev.created_at) < GROUP_WINDOW_MS;
+            return { m, newDay, grouped };
+        });
+    }, [messages, query]);
 
-    const formatTimestamp = (timestamp) => {
-        const date = new Date(timestamp);
-        const now = new Date();
-        const isToday = date.toDateString() === now.toDateString();
-
-        if (isToday) {
-            return date.toLocaleTimeString('en-US', {
-                hour: 'numeric',
-                minute: '2-digit',
-                hour12: true
-            });
-        } else {
-            return date.toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-                year: date.getFullYear() !== now.getFullYear() ? 'numeric' : undefined
-            });
-        }
-    };
-
-    const getActiveChannel = () => {
-        return channels.find(c => c.id === activeChannelId);
-    };
-
-    const getRoleBadgeColor = (role) => {
-        switch (role) {
-            case 'admin':
-                return 'text-red-400';
-            case 'moderator':
-                return 'text-purple-400';
-            default:
-                return 'text-[#00A6FB]';
-        }
-    };
+    const blockedReason = isBanned
+        ? "Your account has been banned, so you can read but not post."
+        : isMuted
+            ? `You're muted until ${new Date(currentUserData.muted_until).toLocaleString()}.`
+            : null;
 
     return (
         <>
-            <NavBar >
-                <a href="/" className="hover:text-[#00A6FB]">Home</a>
-                <Link to="/#features" className="hover:text-[#00A6FB]">Features</Link>
-                <Link to="/profile" className="hover:text-[#00A6FB]">{isSignedIn ? "Profile" : ""}</Link>
-                
-                <button
-                    onClick={handleSignOut}
-                    className="hover:text-[#00A6FB] cursor-pointer bg-transparent border-none text-inherit"
-                >
-                    {isSignedIn ? "Sign out" : ""}
-                </button>
-            </NavBar>
+            <NavBar />
+            <main className="min-h-screen bg-[#09090B] pb-16 pt-24 text-[#F9F4F4]">
+                <div className="mx-auto max-w-6xl px-4 sm:px-6">
+                    <header className="flex flex-col gap-1 pb-6">
+                        <h1 className="font-Heading text-3xl sm:text-4xl">Forum</h1>
+                        <p className="font-Text text-[#9CA3AF]">Ask questions and help other CUNY students. Pick a channel to get started.</p>
+                    </header>
 
-            <SlideInText>
-                <div className="text-center mt-32 mb-4">
-                    <h1 className="font-Heading text-5xl text-[#F9F4F4] hover:text-[#00A6FB] hover:scale-125 transition">Welcome to the forum!</h1>
-                </div>
-                <div className="text-center mb-4">
-                    <h2 className="font-SubHeading text-2xl text-[#F9F4F4] animate-pulse">A place to connect and grow together.</h2>
-                </div>
-
-                {isMuted && (
-                    <div className="flex justify-center mb-4">
-                        <div className="bg-yellow-500/20 border border-yellow-500 text-yellow-300 px-4 py-2 rounded-lg flex items-center gap-2">
-                            <AlertTriangle size={20} />
-                            <span>You are muted until {new Date(currentUserData.muted_until).toLocaleString()}</span>
+                    {channelsError ? (
+                        <div className="flex items-center gap-2 rounded-xl border border-red-500/40 bg-red-500/10 px-4 py-3 font-Text text-red-300">
+                            <AlertTriangle size={18} /> The forum couldn't load. Refresh the page or try again later.
                         </div>
-                    </div>
-                )}
+                    ) : (
+                        <div className="grid gap-4 lg:grid-cols-[15rem_1fr]">
+                            <label className="lg:hidden">
+                                <span className="sr-only">Channel</span>
+                                <select value={activeChannelId || ""} onChange={(e) => selectChannel(e.target.value)} disabled={channelsLoading}
+                                    className="w-full rounded-xl border border-white/15 bg-[#0B1220] px-4 py-3 font-Text text-[#F9F4F4] focus:border-[#00A6FB] focus:outline-none">
+                                    {channelsLoading && <option>Loading channels…</option>}
+                                    {channels.map((c) => <option key={c.id} value={c.id}># {c.name}</option>)}
+                                </select>
+                            </label>
 
-                {currentUserData?.is_banned && (
-                    <div className="flex justify-center mb-4">
-                        <div className="bg-red-500/20 border border-red-500 text-red-300 px-4 py-2 rounded-lg flex items-center gap-2">
-                            <AlertTriangle size={20} />
-                            <span>Your account has been banned. You cannot send messages.</span>
-                        </div>
-                    </div>
-                )}
-
-                <div id="wrapper" className="flex justify-center items-center gap-8 mt-8 mb-16">
-                    <div id="forum-accordian">
-                        <ForumAccordian
-                            channels={channels}
-                            activeChannelId={activeChannelId}
-                            onChannelSelect={setActiveChannelId}
-                        />
-                    </div>
-
-                    <div id="chat-screen" className="flex flex-col h-[42rem] w-[40rem] justify-between border-[#00A6FB] border-solid border-2 rounded-xl">
-                        {activeChannelId && getActiveChannel() && (
-                            <div className="bg-[#09090B] border-b-2 border-[#00A6FB] p-4">
-                                <div className="flex items-center gap-2">
-                                    <Hash className="text-[#00A6FB]" size={20} />
-                                    <h3 className="text-lg font-bold text-[#F9F4F4]">
-                                        {getActiveChannel()?.name}
-                                    </h3>
+                            <nav aria-label="Channels" className="hidden lg:block">
+                                <div className="sticky top-24 rounded-2xl border border-white/10 bg-[#0B1220] p-2">
+                                    <p className="px-3 pb-2 pt-2 font-SubHeading text-xs uppercase tracking-widest text-[#9CA3AF]">Channels</p>
+                                    {channelsLoading && (
+                                        <div className="flex items-center gap-2 px-3 py-2 font-Text text-sm text-[#9CA3AF]"><Loader2 className="animate-spin" size={16} /> Loading…</div>
+                                    )}
+                                    <ul className="flex flex-col gap-0.5">
+                                        {channels.map((c) => {
+                                            const active = c.id === activeChannelId;
+                                            return (
+                                                <li key={c.id}>
+                                                    <button onClick={() => selectChannel(c.id)} aria-current={active ? "page" : undefined} title={c.description || c.name}
+                                                        className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left font-Text transition ${active ? "bg-[#00A6FB]/15 text-[#F9F4F4]" : "text-[#9CA3AF] hover:bg-white/5 hover:text-[#F9F4F4]"}`}>
+                                                        <Hash size={16} className={active ? "text-[#00A6FB]" : "text-[#4B5563]"} />
+                                                        <span className="truncate">{c.name}</span>
+                                                    </button>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
                                 </div>
-                                <p className="text-xs text-gray-400 mt-1">
-                                    {getActiveChannel()?.description}
-                                </p>
-                            </div>
-                        )}
+                            </nav>
 
-                        <div
-                            ref={messageListRef}
-                            id="messages-area"
-                            className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#09090B]"
-                        >
-                            {hasMoreMessages && messages.length > 0 && (
-                                <div className="text-center pb-2">
-                                    <button
-                                        onClick={handleLoadMore}
-                                        disabled={loading}
-                                        className="px-4 py-2 bg-[#00A6FB]/20 text-[#00A6FB] border border-[#00A6FB] rounded-lg hover:bg-[#00A6FB]/30 transition-colors text-sm disabled:opacity-50"
-                                    >
-                                        {loading ? (
-                                            <span className="flex items-center gap-2">
-                                                <Loader2 className="animate-spin" size={16} />
-                                                Loading...
-                                            </span>
-                                        ) : 'Load More'}
-                                    </button>
+                            <section className="relative flex h-[calc(100vh-12rem)] min-h-[30rem] flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#0B1220]">
+                                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 px-5 py-3">
+                                    <div className="min-w-0">
+                                        <h2 className="inline-flex items-center gap-1.5 font-SubHeading text-lg">
+                                            <Hash size={18} className="text-[#00A6FB]" />{activeChannel?.name || "…"}
+                                        </h2>
+                                        {activeChannel?.description && <p className="truncate font-Text text-sm text-[#9CA3AF]">{activeChannel.description}</p>}
+                                    </div>
+                                    <div className="relative w-full sm:w-56">
+                                        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[#6B7280]" />
+                                        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search this channel" aria-label="Search this channel"
+                                            className="w-full rounded-lg border border-white/10 bg-[#09090B] py-2 pl-9 pr-8 font-Text text-sm text-[#F9F4F4] placeholder:text-[#6B7280] focus:border-[#00A6FB] focus:outline-none" />
+                                        {query && (
+                                            <button onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-2 top-1/2 -translate-y-1/2 text-[#6B7280] hover:text-[#F9F4F4]"><X size={15} /></button>
+                                        )}
+                                    </div>
                                 </div>
-                            )}
 
-                            {loading && messages.length === 0 && (
-                                <div className="flex flex-col items-center justify-center h-full text-gray-400">
-                                    <Loader2 className="animate-spin mb-2" size={32} />
-                                    <p>Loading messages...</p>
-                                </div>
-                            )}
+                                <div ref={listRef} onScroll={onScroll} className="flex-1 overflow-y-auto px-3 py-3 sm:px-5">
+                                    {hasMore && !query && (
+                                        <div className="pb-3 text-center">
+                                            <button onClick={loadOlder} disabled={loadingOlder} className="inline-flex items-center gap-2 rounded-full border border-white/15 px-4 py-1.5 font-Text text-sm text-[#D1D5DB] hover:border-white/30 disabled:opacity-50">
+                                                {loadingOlder && <Loader2 className="animate-spin" size={14} />} Load older messages
+                                            </button>
+                                        </div>
+                                    )}
 
-                            {!loading && messages.length === 0 && (
-                                <div className="flex flex-col items-center justify-center h-full text-gray-400">
-                                    <Hash className="mb-2 opacity-50" size={48} />
-                                    <p>No messages yet.</p>
-                                    <p className="text-sm">Start the conversation!</p>
-                                </div>
-                            )}
+                                    {loading && (
+                                        <div className="flex h-full items-center justify-center gap-2 font-Text text-[#9CA3AF]"><Loader2 className="animate-spin" size={20} /> Loading messages…</div>
+                                    )}
 
-                            {messages.map((message) => {
-                                const isOwnMessage = user && message.user_id === user.id;
-                                const canDelete = isOwnMessage || isModerator;
-
-                                return (
-                                    <div key={message.id} className="mb-3 group">
-                                        <div className="flex items-baseline gap-2 mb-1">
-                                            <span className="font-semibold text-[#F9F4F4] text-sm">
-                                                {message.user_name || 'User'}
-                                            </span>
-                                            <span className="text-[#F9F4F4] text-sm">-</span>
-                                            <span className={`text-sm font-medium ${getRoleBadgeColor(message.user_preferences?.user_role)}`}>
-                                                {message.user_preferences?.user_role || 'user'}
-                                            </span>
-                                            <span className="text-xs text-gray-500">
-                                                {formatTimestamp(message.created_at)}
-                                            </span>
-
-                                            {canDelete && (
-                                                <button
-                                                    onClick={() => handleDeleteMessage(message.id, message.user_id)}
-                                                    disabled={deletingMessageId === message.id}
-                                                    className="text-red-500 text-xs hover:text-red-400 transition ml-2 opacity-0 group-hover:opacity-100 flex items-center gap-1"
-                                                >
-                                                    {deletingMessageId === message.id ? (
-                                                        <Loader2 className="animate-spin" size={12} />
-                                                    ) : (
-                                                        <Trash2 size={12} />
-                                                    )}
-                                                    {isModerator && !isOwnMessage ? 'Mod Delete' : 'Delete'}
-                                                </button>
+                                    {!loading && !error && shown.length === 0 && (
+                                        <div className="flex h-full flex-col items-center justify-center text-center font-Text text-[#9CA3AF]">
+                                            {query ? (
+                                                <p>No messages match "{query}".</p>
+                                            ) : (
+                                                <>
+                                                    <p className="text-[#D1D5DB]">No messages in #{activeChannel?.name || "this channel"} yet.</p>
+                                                    <p className="text-sm">Start the conversation.</p>
+                                                </>
                                             )}
                                         </div>
+                                    )}
 
-                                        <p className="text-[#F9F4F4] text-sm break-words pl-0">
-                                            {message.content}
-                                        </p>
-                                    </div>
-                                );
-                            })}
-
-                            <div ref={messagesEndRef} />
-                        </div>
-
-                        <div className="flex gap-2 ml-2 mb-2 mr-2">
-                            {isLoaded && user ? (
-                                <>
-                                    <input
-                                        className="bg-[#F9F4F4] text-[#09090B] border-2 border-[#09090B] flex-1 rounded-sm px-3 py-2 focus:outline-none focus:border-[#00A6FB]"
-                                        type="text"
-                                        value={newMessage}
-                                        onChange={(e) => setNewMessage(e.target.value)}
-                                        onKeyDown={handleKeyDown}
-                                        placeholder={`Message #${getActiveChannel()?.name || 'channel'}...`}
-                                        disabled={!activeChannelId || sending || currentUserData?.is_banned || isMuted}
-                                    />
-                                    <button
-                                        onClick={handleSendMessage}
-                                        disabled={!activeChannelId || sending || !newMessage.trim() || currentUserData?.is_banned || isMuted}
-                                        className="bg-[#00A6FB] text-[#F9F4F4] h-12 w-24 rounded-lg hover:scale-105 transition disabled:opacity-50 disabled:hover:scale-100 flex items-center justify-center"
-                                    >
-                                        {sending ? (
-                                            <Loader2 className="animate-spin" size={20} />
-                                        ) : 'Send'}
-                                    </button>
-                                </>
-                            ) : (
-                                <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
-                                    <Link to="/sign-in" className="text-[#00A6FB] hover:underline">
-                                        Sign in to chat
-                                    </Link>
+                                    <ul>
+                                        {shown.map(({ m, newDay, grouped }) => {
+                                            const own = m.user_id === user?.id;
+                                            const canDelete = own || isModerator;
+                                            const role = m.user_preferences?.user_role;
+                                            const name = m.user_name || "User";
+                                            return (
+                                                <li key={m.id}>
+                                                    {newDay && (
+                                                        <div className="my-4 flex items-center gap-3 font-Text text-xs text-[#6B7280]">
+                                                            <span className="h-px flex-1 bg-white/10" />{dayLabel(m.created_at)}<span className="h-px flex-1 bg-white/10" />
+                                                        </div>
+                                                    )}
+                                                    <div className={`group relative flex gap-3 rounded-lg px-2 hover:bg-white/[0.03] ${grouped ? "py-0.5" : "mt-2 py-1.5"}`}>
+                                                        <div className="w-9 shrink-0">
+                                                            {grouped ? (
+                                                                <span className="hidden pt-1 text-right font-Text text-[10px] text-[#4B5563] group-hover:block">{timeOf(m.created_at)}</span>
+                                                            ) : (
+                                                                <div className={`flex h-9 w-9 items-center justify-center rounded-full font-SubHeading text-sm ${own ? "bg-[#00A6FB]/20 text-[#7DD3FC]" : "bg-white/10 text-[#D1D5DB]"}`}>
+                                                                    {name[0]?.toUpperCase()}
+                                                                </div>
+                                                            )}
+                                                        </div>
+                                                        <div className="min-w-0 flex-1">
+                                                            {!grouped && (
+                                                                <div className="flex flex-wrap items-baseline gap-x-2">
+                                                                    <span className={`font-Text text-sm font-semibold ${ROLE_STYLE[role] || "text-[#F9F4F4]"}`}>{name}</span>
+                                                                    {ROLE_STYLE[role] && <span className={`font-Text text-xs ${ROLE_STYLE[role]}`}>{role}</span>}
+                                                                    <span className="font-Text text-xs text-[#6B7280]">{timeOf(m.created_at)}</span>
+                                                                </div>
+                                                            )}
+                                                            <p className="whitespace-pre-wrap break-words font-Text text-[15px] leading-relaxed text-[#D1D5DB]">{m.content}</p>
+                                                        </div>
+                                                        {canDelete && confirmDeleteId !== m.id && (
+                                                            <button onClick={() => setConfirmDeleteId(m.id)} aria-label="Delete message"
+                                                                className="absolute right-2 top-1 rounded-md p-1 text-[#6B7280] hover:bg-white/5 hover:text-red-400 sm:opacity-0 sm:group-hover:opacity-100 sm:focus:opacity-100">
+                                                                <Trash2 size={14} />
+                                                            </button>
+                                                        )}
+                                                        {confirmDeleteId === m.id && (
+                                                            <span className="absolute right-2 top-1 inline-flex items-center gap-2 rounded-lg bg-[#09090B] px-2 py-1 font-Text text-xs shadow">
+                                                                <span className="text-[#9CA3AF]">Delete?</span>
+                                                                <button onClick={() => deleteMessage(m)} disabled={deletingId === m.id} className="inline-flex items-center gap-1 rounded-full bg-red-500/20 px-2 py-0.5 text-red-300 hover:bg-red-500/30">
+                                                                    {deletingId === m.id && <Loader2 className="animate-spin" size={12} />} Yes
+                                                                </button>
+                                                                <button onClick={() => setConfirmDeleteId(null)} className="text-[#9CA3AF] hover:text-[#F9F4F4]">No</button>
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
                                 </div>
-                            )}
-                        </div>
-                    </div>
-                </div>
-            </SlideInText>
 
+                                {showJump && (
+                                    <button onClick={jumpToLatest} className="absolute bottom-28 left-1/2 inline-flex -translate-x-1/2 items-center gap-1.5 rounded-full bg-[#00A6FB] px-4 py-1.5 font-Text text-sm font-semibold text-[#09090B] shadow-lg hover:bg-[#38BDF8]">
+                                        <ArrowDown size={15} /> {newBelow ? `${newBelow} new` : "Latest"}
+                                    </button>
+                                )}
+
+                                {error && (
+                                    <div className="flex items-center gap-2 border-t border-red-500/30 bg-red-500/10 px-5 py-2 font-Text text-sm text-red-300">
+                                        <AlertTriangle size={16} /> {error}
+                                    </div>
+                                )}
+
+                                <div className="border-t border-white/10 p-3 sm:p-4">
+                                    {!isLoaded ? null : !user ? (
+                                        <div className="flex flex-col items-center justify-between gap-3 sm:flex-row">
+                                            <p className="font-Text text-sm text-[#9CA3AF]">Sign in to post.</p>
+                                            <Link to="/sign-in" className="rounded-full bg-[#00A6FB] px-5 py-2 font-Text text-sm font-semibold text-[#09090B] hover:bg-[#38BDF8]">Sign in</Link>
+                                        </div>
+                                    ) : blockedReason ? (
+                                        <div className="flex items-center gap-2 font-Text text-sm text-yellow-300"><AlertTriangle size={16} /> {blockedReason}</div>
+                                    ) : (
+                                        <>
+                                            <div className="flex items-end gap-2">
+                                                <textarea
+                                                    ref={inputRef}
+                                                    value={draft}
+                                                    onChange={(e) => setDraft(e.target.value)}
+                                                    onKeyDown={onKeyDown}
+                                                    maxLength={MAX_LENGTH}
+                                                    rows={1}
+                                                    placeholder={`Message #${activeChannel?.name || "channel"}`}
+                                                    disabled={!activeChannelId || sending}
+                                                    className="max-h-40 min-h-[2.75rem] flex-1 resize-y rounded-xl border border-white/15 bg-[#09090B] px-4 py-2.5 font-Text text-[#F9F4F4] placeholder:text-[#6B7280] focus:border-[#00A6FB] focus:outline-none"
+                                                />
+                                                <button onClick={send} disabled={!draft.trim() || sending || !activeChannelId} aria-label="Send message"
+                                                    className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#00A6FB] text-[#09090B] transition hover:bg-[#38BDF8] disabled:opacity-40">
+                                                    {sending ? <Loader2 className="animate-spin" size={18} /> : <Send size={18} />}
+                                                </button>
+                                            </div>
+                                            {draft.length > MAX_LENGTH * 0.8 && (
+                                                <p className={`mt-1 text-right font-Text text-xs ${draft.length >= MAX_LENGTH ? "text-red-300" : "text-[#9CA3AF]"}`}>{draft.length}/{MAX_LENGTH}</p>
+                                            )}
+                                        </>
+                                    )}
+                                </div>
+                            </section>
+                        </div>
+                    )}
+                </div>
+            </main>
             <Footer />
         </>
     );

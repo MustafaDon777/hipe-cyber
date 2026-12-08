@@ -2,9 +2,9 @@ import { useMemo, useState } from "react";
 import { Briefcase, CalendarClock, CheckCircle2, ExternalLink, GraduationCap, MapPin, Search, Trophy, Award, X } from "lucide-react";
 import NavBar from "../components/NavBar";
 import Footer from "../components/Footer";
-import { STALE_AFTER_DAYS, daysLeft, formatDeadline, loadOpportunities, usajobsRetrievedOn } from "../lib/opportunities";
+import { STALE_AFTER_DAYS, daysLeft, formatDeadline, loadOpportunities, nycjobsRetrievedOn, usajobsRetrievedOn } from "../lib/opportunities";
 
-const TYPE_ICONS = { "Recent graduate job": Briefcase, Internship: Briefcase, Scholarship: GraduationCap, Competition: Trophy, Fellowship: Award, Certification: Award, Job: Briefcase, Program: Award };
+const TYPE_ICONS = { "Recent graduate job": Briefcase, "Entry-level job": Briefcase, Internship: Briefcase, Scholarship: GraduationCap, Competition: Trophy, Fellowship: Award, Certification: Award, Job: Briefcase, Program: Award };
 
 function DeadlineBadge({ opp }) {
     const left = daysLeft(opp);
@@ -53,7 +53,7 @@ function OpportunityCard({ opp }) {
                     </span>
                 </span>
                 {opp.location && <span className="inline-flex items-center gap-2"><MapPin size={16} className="text-[#00A6FB]" />{opp.location}{opp.pay ? ` · ${opp.pay}` : ""}{opp.cost ? ` · ${opp.cost}` : ""}</span>}
-                <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-[#00A6FB]" />{opp.source === "USAJOBS" ? "Listed via USAJOBS, updated " : "Checked against the official site on "}{new Date(`${opp.verified_on}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</span>
+                <span className="inline-flex items-center gap-2"><CheckCircle2 size={16} className="text-[#00A6FB]" />{opp.source === "USAJOBS" ? "Listed via USAJOBS, updated " : opp.source === "NYC Jobs" ? "Listed via NYC Jobs, updated " : "Checked against the official site on "}{new Date(`${opp.verified_on}T12:00:00Z`).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })}</span>
             </div>
 
             <a
@@ -62,7 +62,7 @@ function OpportunityCard({ opp }) {
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 rounded-full bg-[#00A6FB] px-5 py-2.5 font-SubHeading text-[#09090B] transition hover:bg-[#38BDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7DD3FC]"
             >
-                Apply on official site <ExternalLink size={16} />
+                {opp.job_id ? `Find Job ID ${opp.job_id} on NYC Jobs` : "Apply on official site"} <ExternalLink size={16} />
             </a>
         </article>
     );
@@ -161,7 +161,7 @@ function OpportunitiesPage() {
                     )}
 
                     <div className="mt-12 rounded-2xl border border-white/10 bg-[#0B1220] p-5 font-Text text-sm text-[#9CA3AF]">
-                        HIPE Cyber doesn't collect applications and isn't affiliated with these organizations.{usajobsRetrievedOn && ` Federal job listings come from USAJOBS (retrieved ${usajobsRetrievedOn}). This site isn't operated, sponsored or endorsed by OPM, so follow the instructions in each official announcement.`} Deadlines and eligibility can change, so confirm everything on the official page before you apply. Listings are hidden after their deadline passes, or if they haven't been rechecked in {STALE_AFTER_DAYS} days.
+                        HIPE Cyber doesn't collect applications and isn't affiliated with these organizations.{usajobsRetrievedOn && ` Federal job listings come from USAJOBS (retrieved ${usajobsRetrievedOn}). This site isn't operated, sponsored or endorsed by OPM, so follow the instructions in each official announcement.`}{nycjobsRetrievedOn && ` City of New York jobs come from the NYC Jobs dataset on NYC Open Data (retrieved ${nycjobsRetrievedOn}).`} Deadlines and eligibility can change, so confirm everything on the official page before you apply. Listings are hidden after their deadline passes, or if they haven't been rechecked in {STALE_AFTER_DAYS} days.
                     </div>
                 </section>
             </main>

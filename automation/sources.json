@@ -15,7 +15,9 @@
       "enabled": true,
       "url": "https://raw.githubusercontent.com/OWASP/owasp.github.io/main/_data/events.yml",
       "homepage": "https://owasp.org/events/",
-      "feed_hosts": ["raw.githubusercontent.com"],
+      "feed_hosts": [
+        "raw.githubusercontent.com"
+      ],
       "link_hosts": "*",
       "default_category": "Application Security",
       "notes": "Official data file behind owasp.org/events, maintained by OWASP staff in OWASP's own GitHub repo. Entries without a url are skipped."
@@ -27,12 +29,34 @@
       "enabled": true,
       "url": "https://www.nist.gov/news-events/events/rss.xml",
       "homepage": "https://www.nist.gov/news-events/events",
-      "feed_hosts": ["www.nist.gov"],
-      "link_hosts": ["nist.gov", "www.nist.gov"],
+      "feed_hosts": [
+        "www.nist.gov"
+      ],
+      "link_hosts": [
+        "nist.gov",
+        "www.nist.gov"
+      ],
       "date_field": "pubDate",
       "default_category": "Cybersecurity Workforce",
-      "include_keywords": ["cyber", "nice ", "nice:", "nccoe", "privacy", "cryptograph", "security", "csf", "zero trust", "post-quantum"],
-      "exclude_keywords": ["metrology", "owm ", "weights and measures", "fire research", "food safety"],
+      "include_keywords": [
+        "cyber",
+        "nice ",
+        "nice:",
+        "nccoe",
+        "privacy",
+        "cryptograph",
+        "security",
+        "csf",
+        "zero trust",
+        "post-quantum"
+      ],
+      "exclude_keywords": [
+        "metrology",
+        "owm ",
+        "weights and measures",
+        "fire research",
+        "food safety"
+      ],
       "notes": "Official NIST events RSS. NIST sets pubDate to the event start time. US Government work, public domain. Keyword filter keeps cybersecurity and NICE workforce events only."
     },
     {
@@ -42,10 +66,118 @@
       "enabled": false,
       "url": "https://ctftime.org/api/v1/events/",
       "homepage": "https://ctftime.org/event/list/upcoming",
-      "feed_hosts": ["ctftime.org"],
+      "feed_hosts": [
+        "ctftime.org"
+      ],
       "link_hosts": "*",
       "default_category": "CTF Competition",
       "notes": "Disabled. CTFtime's API page limits use to data analysis and mobile applications. Enable only after CTFtime gives written permission to list events on HIPE Cyber."
+    },
+    {
+      "id": "cuny-ccny",
+      "name": "The City College of New York",
+      "type": "ical",
+      "enabled": true,
+      "url": "https://www.ccny.cuny.edu/calendar/events.ics",
+      "homepage": "https://www.ccny.cuny.edu/events",
+      "feed_hosts": [
+        "www.ccny.cuny.edu"
+      ],
+      "link_hosts": [
+        "ccny.cuny.edu"
+      ],
+      "organizer": "The City College of New York (CUNY)",
+      "default_category": "CUNY Campus Event",
+      "tag": "CUNY",
+      "include_keywords": [
+        "cyber",
+        "infosec",
+        "information security",
+        "network security",
+        "hack",
+        "ctf",
+        "capture the flag",
+        "digital forensic",
+        "ethical hacking",
+        "penetration test",
+        "privacy",
+        "encryption",
+        "cryptograph",
+        "phishing",
+        "ransomware"
+      ],
+      "exclude_keywords": [
+        "social security",
+        "food security",
+        "financial security",
+        "job security",
+        "security deposit",
+        "public safety"
+      ],
+      "notes": "CCNY's official public events calendar (iCal). Only events whose title or description mention cybersecurity topics are kept."
+    },
+    {
+      "id": "cuny-csi",
+      "name": "College of Staten Island",
+      "type": "ical",
+      "enabled": true,
+      "url": "https://www.csi.cuny.edu/csievents.ics",
+      "homepage": "https://www.csi.cuny.edu/event-listing",
+      "feed_hosts": [
+        "www.csi.cuny.edu"
+      ],
+      "link_hosts": [
+        "csi.cuny.edu"
+      ],
+      "organizer": "College of Staten Island (CUNY)",
+      "default_category": "CUNY Campus Event",
+      "tag": "CUNY",
+      "include_keywords": [
+        "cyber",
+        "infosec",
+        "information security",
+        "network security",
+        "hack",
+        "ctf",
+        "capture the flag",
+        "digital forensic",
+        "ethical hacking",
+        "penetration test",
+        "privacy",
+        "encryption",
+        "cryptograph",
+        "phishing",
+        "ransomware"
+      ],
+      "exclude_keywords": [
+        "social security",
+        "food security",
+        "financial security",
+        "job security",
+        "security deposit",
+        "public safety"
+      ],
+      "notes": "CSI's official public events calendar (iCal), filtered to cybersecurity topics."
+    },
+    {
+      "id": "owasp-nyc",
+      "name": "OWASP New York City Chapter",
+      "type": "ical",
+      "enabled": true,
+      "url": "https://api.lu.ma/ics/get?entity=calendar&id=cal-l37n07Se1JGa5gl",
+      "homepage": "https://luma.com/owasp-new-york-city",
+      "feed_hosts": [
+        "api.lu.ma"
+      ],
+      "link_hosts": [
+        "luma.com",
+        "lu.ma"
+      ],
+      "url_from_text": true,
+      "organizer": "OWASP New York City Chapter",
+      "default_category": "NYC Meetup",
+      "tag": "NYC",
+      "notes": "The chapter's public Luma calendar (OWASP retired Meetup in January 2026). Event links come from the luma.com URL in each event's description."
     }
   ]
 }
